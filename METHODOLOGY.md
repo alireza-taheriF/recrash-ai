@@ -1,0 +1,6 @@
+# Methods
+The analysis raster has width 480 and preserves aspect. Seek times are seconds. For boxes use bottom center, with 0.68 of painted extent for the color-specific proxy. Synthetic camera coordinates are u=240+13X−7.5Y and v=135+5X+9Y−11Z. Four known road references determine a homography by solving eight linear equations with h33=1. The direct solve checks triangular area, invertibility and denominator sign. No independent control survey is present.
+
+For points l and r bracketing a sample, velocity is (p_r−p_l)/(t_r−t_l). Acceleration magnitude uses the norm of twice the difference of left and right interval velocities divided by total duration. Endpoints lack two-sided acceleration. Windows span up to three observations per side with a maximum adjacent gap of 1.55 sampling intervals. Nearest displayed proxy distance is the minimum Euclidean distance of the first two tracks at equal sample times.
+
+Perturb image coordinates independently by uniform draws within ±√3σ, refit and report order statistics at floor(0.05n) and floor(0.95n). Constant braking starts after delay τ. At time t travel equals v min(t,τ)+vb−μgb²/2 with b clipped from t−τ to [0,v/(μg)]. This is a counterfactual only.

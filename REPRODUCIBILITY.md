@@ -1,0 +1,4 @@
+# Reproduction
+Use npm ci with the committed lockfile. Install FFmpeg with libx264, Python 3, Pillow and NumPy for regeneration. Run python research/generate.py followed by node research/process.mjs from the repository root. The latter uses FFmpeg and only reads the six MP4 inputs. Keep public/color.mjs identical to src/core/color.mjs. Run npm test -- --reporter=verbose --silent=false for radial errors by scene. Browser decoding and resampling can differ from FFmpeg.
+
+With a production server running on port 3000 and Chromium at /usr/bin/chromium, run node tests/browser.mjs then node tests/check.mjs. These replace local screenshots and sample exports. To repeat the non-redistributed bus check, set FIXTURE to a local one-second MP4 of the Ultralytics assets/bus.jpg still when running browser.mjs. Do not distribute that screenshot. Run node tests/record.mjs for the 8 fps demonstration and python research/proposal.py with ReportLab to regenerate the proposal.

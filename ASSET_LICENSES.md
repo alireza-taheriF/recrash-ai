@@ -1,0 +1,2 @@
+# Assets
+Original generated scenes, logo, synthetic footage and annotations. Megvii YOLOX-Nano from the [official release](https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_nano.onnx) under the repository Apache 2.0 license copied in public/LICENSE-YOLOX. No separate weight-specific license was found. ONNX Runtime Web files are copied unmodified from the locked npm distribution under MIT. See public/LICENSE-ORT. No real traffic footage is included. Check data and weight terms before further publication.

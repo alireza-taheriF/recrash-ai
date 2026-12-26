@@ -1,0 +1,2 @@
+# Assumptions
+Fixed view, negligible distortion, planar motion, accurate metric reference labels and a visible proxy near the road. Traffic flow directions and heading reflect the chosen coordinate axes. Drawable vehicle shapes are illustrative. No model of deformation or independent injury, identity, driver intent or responsibility assessment. Image perturbations assume independent zero-mean errors and miss correlated calibration errors. See METHODOLOGY.md.
