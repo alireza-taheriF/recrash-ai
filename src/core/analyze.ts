@@ -1,4 +1,272 @@
 import { Box, track } from "./math";
+import {
+  AnalysisFrameRecord,
+  AnalysisResult,
+  CANONICAL_ANALYSIS_WIDTH_PX,
+  DecodeBackend,
+  DecodedFrame,
+  MediaResourceRegistry,
+  MediaValidationError,
+  SamplingConfig,
+  TimingSource,
+  VideoTrackInfo,
+  decodeFramesNative,
+  decodeFramesWithWebCodecs,
+  estimateWorkload,
+  formatTimingLabel,
+  hasRequestVideoFrameCallback,
+  isWebCodecsSupported,
+  parseVideoContainer,
+} from "./video";
+
+export interface WorkerLike {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  onmessage: ((ev: any) => void) | null;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  onerror: ((ev: any) => void) | null;
+  postMessage(message: unknown, transfer?: Transferable[]): void;
+  terminate(): void;
+}
+
+export interface AnalyzeDetailedOptions {
+  video?: HTMLVideoElement | null;
+  /** Optional raw MP4/WebM bytes to enable WebCodecs decode and exact container PTS indexing. */
+  sourceBuffer?: ArrayBuffer | Uint8Array | null;
+  color: boolean;
+  config: SamplingConfig;
+  signal: AbortSignal;
+  progress: (status: string) => void;
+  /** Prefer WebCodecs when supported and sourceBuffer is supplied (default true). */
+  preferWebCodecs?: boolean;
+  /** Optional resource registry to verify zero retained resources across runs. */
+  registry?: MediaResourceRegistry;
+  /** Optional worker factory for deterministic testing while preserving the /worker.mjs protocol. */
+  workerFactory?: () => WorkerLike;
+}
+
+function runWorkerWithAbort(
+  worker: WorkerLike,
+  payload: { w: number; h: number; data: Uint8ClampedArray; color: boolean },
+  signal: AbortSignal,
+): Promise<Box[]> {
+  return new Promise<Box[]>((resolve, reject) => {
+    if (signal.aborted) {
+      reject(new MediaValidationError("CANCELLED", "Cancelled"));
+      return;
+    }
+    let settled = false;
+    const cleanup = () => {
+      signal.removeEventListener("abort", onAbort);
+      worker.onmessage = null;
+      worker.onerror = null;
+    };
+    const onAbort = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(new MediaValidationError("CANCELLED", "Cancelled"));
+    };
+
+    signal.addEventListener("abort", onAbort, { once: true });
+    worker.onmessage = (e) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      if (typeof e.data === "string") {
+        reject(new Error(e.data));
+      } else {
+        resolve(e.data as Box[]);
+      }
+    };
+    worker.onerror = (e) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(new Error(e.message || "Worker execution error"));
+    };
+
+    // Preserve exact worker message protocol: { w, h, data, color } with transferable buffer
+    worker.postMessage(payload, [payload.data.buffer]);
+  });
+}
+
+/**
+ * Runs bounded frame extraction and detection using the existing /worker.mjs
+ * message protocol ({ w, h, data, color } -> Box[] | string), returning both
+ * tracked boxes and explicit per-frame timing provenance (separate requested
+ * and presentation timestamps).
+ */
+export async function analyzeDetailed(
+  options: AnalyzeDetailedOptions,
+): Promise<AnalysisResult> {
+  const {
+    video = null,
+    sourceBuffer = null,
+    color,
+    config,
+    signal,
+    progress,
+    preferWebCodecs = true,
+  } = options;
+  const registry = options.registry ?? new MediaResourceRegistry();
+
+  if (signal.aborted) {
+    throw new MediaValidationError("CANCELLED", "Cancelled");
+  }
+
+  let trackInfo: VideoTrackInfo | null = null;
+  if (sourceBuffer) {
+    trackInfo = parseVideoContainer(sourceBuffer);
+  }
+
+  const canUseWebCodecs = Boolean(
+    preferWebCodecs && sourceBuffer && trackInfo && isWebCodecsSupported(),
+  );
+
+  if (!canUseWebCodecs && !video) {
+    throw new MediaValidationError(
+      "DECODE_FAILED",
+      "No video element or WebCodecs-decodable source buffer was provided.",
+    );
+  }
+
+  const durationSec = trackInfo?.durationSec ?? video?.duration ?? 0;
+  const videoWidthPx = trackInfo?.widthPx ?? video?.videoWidth ?? 0;
+  const videoHeightPx = trackInfo?.heightPx ?? video?.videoHeight ?? 0;
+  const plannedBackend: DecodeBackend = canUseWebCodecs ? "webcodecs" : "native";
+  const plannedTimingSource: TimingSource = canUseWebCodecs
+    ? "webcodecs"
+    : hasRequestVideoFrameCallback(video)
+      ? "rvfc"
+      : "seek-approximate";
+
+  const workload = estimateWorkload({
+    config,
+    durationSec,
+    videoWidthPx,
+    videoHeightPx,
+    decodeBackend: plannedBackend,
+    timingSource: plannedTimingSource,
+    trackInfo,
+  });
+
+  const worker = registry.trackWorker(
+    options.workerFactory
+      ? options.workerFactory()
+      : new Worker("/worker.mjs", { type: "module" }),
+  );
+
+  const rows: Box[] = [];
+  const frames: AnalysisFrameRecord[] = [];
+  let actualBackend: DecodeBackend = plannedBackend;
+  let actualTimingSource: TimingSource = plannedTimingSource;
+
+  const runWorkerOnFrame = async (
+    frame: DecodedFrame,
+    index: number,
+    total: number,
+  ) => {
+    if (signal.aborted) {
+      throw new MediaValidationError("CANCELLED", "Cancelled");
+    }
+    progress(
+      `${index ? "Processing" : "Loading detector"} · ${index} / ${total} · ${formatTimingLabel(frame.timestamp.timingSource)}`,
+    );
+
+    const boxes = await runWorkerWithAbort(
+      worker,
+      {
+        w: frame.widthPx,
+        h: frame.heightPx,
+        data: frame.data,
+        color,
+      },
+      signal,
+    );
+    if (signal.aborted) {
+      throw new MediaValidationError("CANCELLED", "Cancelled");
+    }
+
+    const scale = CANONICAL_ANALYSIS_WIDTH_PX / frame.widthPx;
+    const sampleTimeSec = frame.timestamp.presentationTimeSec;
+    for (const b of boxes) {
+      b.t = sampleTimeSec;
+      for (const key of ["x", "y", "w", "h"] as const) {
+        b[key] *= scale;
+      }
+    }
+    if (!color) track(rows, boxes, sampleTimeSec);
+    rows.push(...boxes);
+    frames.push({
+      timestamp: frame.timestamp,
+      decodeBackend: frame.decodeBackend,
+      boxCount: boxes.length,
+    });
+  };
+
+  try {
+    let usedWebCodecs = false;
+    if (canUseWebCodecs && sourceBuffer) {
+      try {
+        const res = await decodeFramesWithWebCodecs({
+          buffer: sourceBuffer,
+          config,
+          signal,
+          registry,
+          onFrame: runWorkerOnFrame,
+        });
+        actualBackend = res.decodeBackend;
+        actualTimingSource = res.timingSource;
+        usedWebCodecs = true;
+      } catch (err) {
+        if (
+          err instanceof MediaValidationError &&
+          err.code === "CANCELLED"
+        ) {
+          throw err;
+        }
+        if (!video) throw err;
+      }
+    }
+
+    if (!usedWebCodecs) {
+      const res = await decodeFramesNative({
+        video: video!,
+        config,
+        signal,
+        trackInfo,
+        registry,
+        onFrame: runWorkerOnFrame,
+      });
+      actualBackend = res.decodeBackend;
+      actualTimingSource = res.timingSource;
+    }
+
+    return {
+      rows,
+      frames,
+      timingSource: actualTimingSource,
+      isApproximateTiming: actualTimingSource === "seek-approximate",
+      decodeBackend: actualBackend,
+      workload: {
+        ...workload,
+        decodeBackend: actualBackend,
+        timingSource: actualTimingSource,
+        isApproximateTiming: actualTimingSource === "seek-approximate",
+      },
+    };
+  } finally {
+    worker.onmessage = null;
+    worker.onerror = null;
+    registry.releaseWorker(worker);
+  }
+}
+
+/**
+ * Backwards-compatible entry point preserved for src/App.tsx and existing callers.
+ * Uses bounded frame access with actual presentation timestamps where available
+ * (rVFC or seek-approximate fallback) and deterministic worker/canvas cleanup.
+ */
 export async function analyze(
   video: HTMLVideoElement,
   color: boolean,
@@ -8,60 +276,18 @@ export async function analyze(
   width: number,
   signal: AbortSignal,
   progress: (s: string) => void,
-) {
-  let worker = new Worker("/worker.mjs", { type: "module" }),
-    canvas = document.createElement("canvas"),
-    rows: Box[] = [];
-  let w = (canvas.width = width),
-    h = (canvas.height = Math.round(
-      (w * video.videoHeight) / video.videoWidth,
-    ));
-  let ctx = canvas.getContext("2d", { willReadFrequently: true })!;
-  let fail: (e: Error) => void;
-  let abort = new Promise<never>((_, reject) => {
-    fail = reject;
+): Promise<Box[]> {
+  const result = await analyzeDetailed({
+    video,
+    color,
+    config: {
+      startSec: start,
+      endSec: end,
+      hz,
+      widthPx: width,
+    },
+    signal,
+    progress,
   });
-  signal.onabort = () => fail(Error("Cancelled"));
-  worker.onerror = (e) => fail(Error(e.message));
-  try {
-    for (let i = 0; i < Math.min(1800, Math.ceil((end - start) * hz)); i++) {
-      let t = start + i / hz;
-      progress(
-        (i ? "Processing" : "Loading detector") +
-          " · " +
-          i +
-          " / " +
-          Math.ceil((end - start) * hz),
-      );
-      await Promise.race([
-        abort,
-        new Promise<void>((resolve) => {
-          video.onseeked = () => resolve();
-          video.currentTime = t;
-        }),
-      ]);
-      ctx.drawImage(video, 0, 0, w, h);
-      let { data } = ctx.getImageData(0, 0, w, h);
-      let boxes = await Promise.race([
-        abort,
-        new Promise<Box[]>((resolve, reject) => {
-          worker.onmessage = (e) =>
-            typeof e.data === "string"
-              ? reject(Error(e.data))
-              : resolve(e.data);
-          worker.postMessage({ w, h, data, color }, [data.buffer]);
-        }),
-      ]);
-      for (let b of boxes) {
-        b.t = t;
-        for (let key of ["x", "y", "w", "h"] as const) b[key] *= 480 / w;
-      }
-      if (!color) track(rows, boxes, t);
-      rows.push(...boxes);
-    }
-    return rows;
-  } finally {
-    worker.terminate();
-    video.onseeked = null;
-  }
+  return result.rows;
 }
