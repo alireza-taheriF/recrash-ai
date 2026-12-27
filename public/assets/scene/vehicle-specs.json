@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0",
+  "provenance": "Illustrative metric dimensions for procedural vehicle proxies (not surveyed CAD models)",
+  "coordinateFrame": {
+    "roadPlane": "X right (m), Y forward-plane (m), Z up (m)",
+    "threeWorld": "x = X, y = Z, z = -Y (right-handed, rotation.y = atan2(vy, vx))"
+  },
+  "vehicles": {
+    "sedan": { "length": 4.6, "width": 1.82, "height": 1.44, "wheelbase": 2.75 },
+    "suv": { "length": 4.85, "width": 1.96, "height": 1.74, "wheelbase": 2.88 },
+    "hatchback": { "length": 4.15, "width": 1.78, "height": 1.46, "wheelbase": 2.58 },
+    "pickup": { "length": 5.55, "width": 2.02, "height": 1.86, "wheelbase": 3.45 },
+    "van": { "length": 5.25, "width": 2.0, "height": 2.15, "wheelbase": 3.25 },
+    "bus": { "length": 12.0, "width": 2.55, "height": 3.2, "wheelbase": 6.1 },
+    "truck": { "length": 8.5, "width": 2.5, "height": 3.3, "wheelbase": 4.8 }
+  }
+}
