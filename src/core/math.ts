@@ -12,6 +12,7 @@ export type Box = {
   score?: number;
 };
 export type Ref = number[][];
+export type Projector = ReturnType<typeof calibrate>;
 export const refs = [
   [-8, -8],
   [8, -8],
@@ -19,8 +20,8 @@ export const refs = [
   [-8, 8],
 ].map(([x, y]) => [240 + 13 * x - 7.5 * y, 135 + 5 * x + 9 * y, x, y]);
 export function path(
-  rows: Box[],
-  project: ReturnType<typeof calibrate>,
+  rows: readonly Box[],
+  project: Projector,
   gap: number,
   smooth = true,
 ) {
@@ -43,26 +44,54 @@ export function path(
     )
       r++;
     let dt = p[r].t - p[l].t,
-      vx = (p[r].X - p[l].X) / dt,
-      vy = (p[r].Y - p[l].Y) / dt;
+      validVel = dt > 0,
+      vx = validVel ? (p[r].X - p[l].X) / dt : NaN,
+      vy = validVel ? (p[r].Y - p[l].Y) / dt : NaN;
+    let validAcc = validVel && p[r].t > b.t && b.t > p[l].t;
     let acc = (k: "X" | "Y") =>
-      (2 *
-        ((p[r][k] - b[k]) / (p[r].t - b.t) -
-          (b[k] - p[l][k]) / (b.t - p[l].t))) /
-      dt;
+      validAcc
+        ? (2 *
+            ((p[r][k] - b[k]) / (p[r].t - b.t) -
+              (b[k] - p[l][k]) / (b.t - p[l].t))) /
+          dt
+        : NaN;
     return {
       ...b,
       vx,
       vy,
-      speed: Math.hypot(vx, vy),
-      angle: Math.atan2(vy, vx),
-      acc: Math.hypot(acc("X"), acc("Y")),
+      speed: validVel ? Math.hypot(vx, vy) : NaN,
+      angle: validVel ? Math.atan2(vy, vx) : NaN,
+      acc: validAcc ? Math.hypot(acc("X"), acc("Y")) : NaN,
     };
   });
 }
 export type Point = ReturnType<typeof path>[number];
+
+/** Canonical observation selection at a single timestamp across video overlay,
+ * 3D scene, telemetry inspector and exports. */
+export function selectCurrentObservations(
+  paths: readonly Point[][],
+  time: number,
+  sampleHz: number,
+): Point[] {
+  const tolerance = sampleHz > 0 ? 0.5 / sampleHz + 0.0001 : 0.0001;
+  return paths.flatMap((trackPoints) =>
+    trackPoints
+      .filter((pt) => Math.abs(pt.t - time) <= tolerance)
+      .sort((a, b) => Math.abs(a.t - time) - Math.abs(b.t - time))
+      .slice(0, 1),
+  );
+}
+
+export function selectTrackObservation(
+  current: readonly Point[],
+  trackId: number,
+): Point | undefined {
+  return current.find((pt) => pt.id === trackId);
+}
+
 export function mc(
-  rows: Box[],
+  rows: readonly Box[],
   points: Ref,
   gap: number,
   index: number,
