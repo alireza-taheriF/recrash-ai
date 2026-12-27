@@ -1,4 +1,6 @@
 # ReCrash AI
+
+[Agent assignments](docs/agents/README.md) · [Integration agreement](AGENTS.md) · [Progress](PROGRESS.md)
 Reconstruct the moment. Understand the impact.
 
 Independent research prototype by Alireza Taheri. A fixed-camera browser lab for examining what assumptions turn pixel tracks into road-plane estimates. Research prototype. Results require independent verification.
