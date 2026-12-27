@@ -393,6 +393,7 @@ function Lab({
     duration,
     rows,
     points,
+    calibrationFit: project?.diagnostics ?? null,
     hz: actualHz,
     history,
     seed,
@@ -593,6 +594,12 @@ function Lab({
             </button>
           </div>
           <p>
+            {mode === "YOLOX" && hz > 0 && 1 / hz > 0.6 && (
+              <strong>
+                Samples exceed the 0.6 s tracking window. Use at least 2 Hz to
+                link observations.{" "}
+              </strong>
+            )}
             {message} · {video.current?.videoWidth} ×{" "}
             {video.current?.videoHeight} · {fmt(duration)} s ·{" "}
             {Math.ceil((end - start) * hz)} seeks · approximate timing ·{" "}
@@ -874,6 +881,14 @@ function Lab({
                   ))}
                 </div>
               ))}
+              {project && (
+                <p>
+                  Normalized DLT · fit RMSE {fmt(project.diagnostics.rmsePx)} px
+                  / {fmt(project.diagnostics.rmseM)} m · condition ratio{" "}
+                  {fmt(project.diagnostics.condition)}. Four fitted references
+                  cannot independently verify accuracy.
+                </p>
+              )}
               {points.length === 4 && !project && "Invalid geometry"}
             </>
           )}

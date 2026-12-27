@@ -1,5 +1,5 @@
 # Evidence matrix
-Vitest ran ten cases. Algebraic fixture checks use eight decimal places on exact small data to isolate floating-point regressions, not physical accuracy. Browser scripts use Chromium. Screenshots are in docs.
+Vitest ran 27 cases including tracking assignment, projection guards and evaluation accounting. Algebraic fixture checks use eight decimal places on exact small data to isolate floating-point regressions, not physical accuracy. Browser scripts use Chromium. Screenshots are in docs.
 
 | Requested IDs | Evidence |
 |---|---|

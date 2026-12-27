@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import { Box, calibrate, path, refs } from "./core/math";
+import { useEffect, useMemo, useState } from "react";
+import type { Box } from "./core/math";
+import { evaluatePaintedTracks, type TruthFrame } from "./core/evaluation";
 export const names = [
   "Intersection collision",
   "Rear-end collision",
@@ -20,55 +21,68 @@ export function save(name: string, data: Blob | string) {
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);
 }
 export function Validation({ k, rows }: { k: number; rows: Box[] }) {
-  let [truth, set] = useState<{ frames: [number, number[][]][] }>(),
-    [bias, change] = useState(0);
+  const [truth, set] = useState<{ k: number; frames: TruthFrame[] } | null>();
+  const [bias, change] = useState(0);
   useEffect(() => {
-    fetch("/truth" + k + ".json")
-      .then((x) => x.json())
-      .then(set);
+    const controller = new AbortController();
+    fetch("/truth" + k + ".json", { signal: controller.signal })
+      .then((x) => {
+        if (!x.ok) throw Error();
+        return x.json();
+      })
+      .then(({ frames }) => set({ k, frames }))
+      .catch(() => {
+        if (!controller.signal.aborted) set(null);
+      });
+    return () => controller.abort();
   }, [k]);
-  let f = calibrate(
-    refs.map(([x, y, u, v], i) => [x + (i ? 0 : bias), y, u, v]),
+  const result = useMemo(
+    () =>
+      truth?.k === k ? evaluatePaintedTracks(rows, truth.frames, bias) : null,
+    [truth, k, rows, bias],
   );
-  let errors = [1, 2].flatMap((id) =>
-    path(
-      rows.filter((b) => b.id === id),
-      f,
-      0.16,
-    ).flatMap((b) => {
-      let frame = truth?.frames[Math.round(b.t * 20)];
-      if (!frame || Math.abs(frame[0] - b.t) > 0.0001) return [];
-      let [x, y] = frame[1][id - 1];
-      return [[id, b.t, Math.hypot(x - b.X, y - b.Y)]];
-    }),
-  );
-  let n = errors.length;
+  if (truth === null) return <article>Reference data unavailable.</article>;
+  if (truth?.k !== k) return <article>Loading reference data…</article>;
+  const errors = result?.errors ?? [];
+  const scale = Math.max(...errors.map((e) => e[2]), 0.01);
   return (
     <article>
       <h2>Position error · synthetic evaluation</h2>First reference offset{" "}
       {bias} px{" "}
       <input
+        aria-label="First reference horizontal offset in pixels"
         type="range"
         min="-30"
         max="30"
         value={bias}
         onChange={(e) => change(+e.target.value)}
       />
-      {n ? (
+      {result ? (
+        <p>
+          {result.matched} matched of {result.total} eligible target samples ·{" "}
+          {result.missing} missing · {result.excluded} input rows excluded
+        </p>
+      ) : (
+        <p>Invalid calibration. Adjust the reference offset.</p>
+      )}
+      <p>
+        10 Hz over the full clip, including off-screen targets. Each blue ID 1
+        or red ID 2 sample uses the first valid projection within 0.1 ms of its
+        reference time. Unmatched inputs and duplicates are excluded. Only
+        matched samples contribute to errors.
+      </p>
+      {result && result.mae !== null && result.rmse !== null ? (
         <>
           <h3>
-            MAE {(errors.reduce((a, b) => a + b[2], 0) / n).toFixed(3)} m　 RMSE{" "}
-            {Math.sqrt(errors.reduce((a, b) => a + b[2] ** 2, 0) / n).toFixed(
-              3,
-            )}{" "}
-            m　 n = {n}
+            MAE {result.mae.toFixed(3)} m　 RMSE {result.rmse.toFixed(3)} m　 n
+            = {result.matched}
           </h3>
           <svg viewBox="0 0 640 100">
             {errors.map(([id, t, d], i) => (
               <circle
                 key={i}
                 cx={15 + t * 100}
-                cy={95 - (90 * d) / Math.max(...errors.map((e) => e[2]), 0.01)}
+                cy={95 - (90 * d) / scale}
                 r="2"
                 fill={id === 1 ? "#22d3ee" : "#ff674d"}
               />
@@ -76,9 +90,8 @@ export function Validation({ k, rows }: { k: number; rows: Box[] }) {
           </svg>
           <p>
             Radial error by time, 0–6 s. Vertical range 0–
-            {Math.max(...errors.map((e) => e[2])).toFixed(2)} m. Color
-            identifiers matched to synthetic centers at shared timestamps only.
-            Misses excluded. Development scenes, no real-world accuracy claim.
+            {scale.toFixed(2)} m. Development scenes, no real-world accuracy
+            claim.
           </p>
           <button
             onClick={() =>
@@ -124,19 +137,20 @@ export function Info({ route }: { route: string }) {
             <h2>01　Observe</h2>How much motion can one fixed camera recover?
             Import a short, browser-decodable clip in the workspace. Run
             YOLOX-Nano on CPU or use the two-color detector for synthetic clips.
-            The tracker associates nearest compatible boxes within a short time
-            window. Crossings, camera motion and occlusion can break identity.
-            Seek times approximate sample times, especially with variable frame
-            rates.
+            YOLOX observations use Hungarian assignment with predicted centers
+            and box overlap. Tracks expire after 0.6 seconds. Painted targets
+            use color IDs. Crossings, camera motion and occlusion can break
+            identity. Seek times approximate sample times, especially with
+            variable frame rates.
           </article>
           <article>
             <h2>02　Project</h2>Enter four spread-out ground references in
             analysis pixels and meters. The projective mapping X = (au + bv + c)
-            / (gu + hv + 1) and Y = (du + ev + f) / (gu + hv + 1) uses a linear
-            solve. Four exact points give no independent residual check. Avoid
-            extrapolation, slopes, distortion and camera movement. Ground
-            contact uses box bottom center or 68% height for painted synthetic
-            targets.
+            / (gu + hv + 1) and Y = (du + ev + f) / (gu + hv + 1) uses
+            normalized DLT with singular value decomposition. Four exact points
+            give no independent residual check. Avoid extrapolation, slopes,
+            distortion and camera movement. Ground contact uses box bottom
+            center or 68% height for painted synthetic targets.
           </article>
           <article>
             <h2>03　Estimate</h2>Velocity uses endpoint displacement divided by
