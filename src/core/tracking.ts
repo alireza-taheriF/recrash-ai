@@ -106,38 +106,6 @@ export interface MergeCompatibility {
   reason?: string;
 }
 
-export interface TrackingMetricsOptions {
-  /** Maximum timestamp difference in seconds to pair tracked and truth boxes (default 0.02 s). */
-  timeToleranceSeconds?: number;
-  /** Minimum IoU required to count as a valid match (default 0.3). */
-  minIou?: number;
-  /** Optional maximum center distance in analysis pixels when IoU is below minIou. */
-  maxCenterDistancePx?: number;
-}
-
-export interface TruthTrackMetrics {
-  truthId: number;
-  totalTruth: number;
-  matched: number;
-  missed: number;
-  idSwitches: number;
-  fragmentations: number;
-}
-
-export interface TrackingMetrics {
-  truthTrackCount: number;
-  predictedTrackCount: number;
-  totalTruth: number;
-  totalPredicted: number;
-  matchedCount: number;
-  missedCount: number;
-  falsePositiveCount: number;
-  idSwitches: number;
-  fragmentations: number;
-  mota: number;
-  perTruthTrack: TruthTrackMetrics[];
-}
-
 export class TrackOperationError extends Error {
   constructor(message: string) {
     super(message);
@@ -154,10 +122,10 @@ const DEFAULT_SINGLE_SAMPLE_GATE_GROWTH = 1.5;
 const DEFAULT_NEW_TRACK_COST = 1.0;
 const DEFAULT_KALMAN_HISTORY_LIMIT = 16;
 const DEFAULT_TIME_TOLERANCE = 1e-4;
-const UNMATCHED_COST = 2.0;
+export const UNMATCHED_COST = 2.0;
 
-const centerX = (b: Box) => b.x + b.w / 2;
-const centerY = (b: Box) => b.y + b.h / 2;
+export const centerX = (b: Box) => b.x + b.w / 2;
+export const centerY = (b: Box) => b.y + b.h / 2;
 
 export function createGapPolicy(options: {
   maxGapSeconds?: number;
@@ -191,9 +159,15 @@ export function createGapPolicy(options: {
   return { maxGapSeconds: DEFAULT_MAX_GAP_SECONDS };
 }
 
-function boxIou(a: Box, b: Box): number {
-  const interW = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x));
-  const interH = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+export function boxIou(a: Box, b: Box): number {
+  const interW = Math.max(
+    0,
+    Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x),
+  );
+  const interH = Math.max(
+    0,
+    Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y),
+  );
   const intersection = interW * interH;
   const union = a.w * a.h + b.w * b.h - intersection;
   return union > 0 ? intersection / union : 0;
@@ -222,7 +196,11 @@ interface BoxKalmanState {
   h: ScalarKalmanState;
 }
 
-function initScalar(value: number, measVar: number, initVelVar: number): ScalarKalmanState {
+function initScalar(
+  value: number,
+  measVar: number,
+  initVelVar: number,
+): ScalarKalmanState {
   return {
     p: value,
     v: 0,
@@ -374,8 +352,10 @@ function associationCost(
   const a = predicted.box;
   const scale = Math.max(20, a.w, a.h);
   const rawDistance =
-    Math.hypot(centerX(a) - centerX(detection), centerY(a) - centerY(detection)) /
-    scale;
+    Math.hypot(
+      centerX(a) - centerX(detection),
+      centerY(a) - centerY(detection),
+    ) / scale;
 
   // Allow single-observation tracks (before velocity is known) to link across larger
   // time intervals (e.g. 1 Hz) while preserving tight gating at short intervals.
@@ -400,7 +380,7 @@ function associationCost(
  * Rectangular Hungarian assignment. Each detection may use a dummy column
  * to start a new identity, leaving unmatched tracks without observations.
  */
-function assign(costs: number[][], newTrackCost: number): Int32Array {
+export function assign(costs: number[][], newTrackCost: number): Int32Array {
   const n = costs.length;
   if (n === 0) return new Int32Array(0);
   const real = costs[0].length;
@@ -479,11 +459,15 @@ export function track(
   const highScore = options?.highScoreThreshold ?? DEFAULT_HIGH_SCORE;
   const lowScore = options?.lowScoreThreshold ?? DEFAULT_LOW_SCORE;
   const dupIou = options?.duplicateIouThreshold ?? DEFAULT_DUPLICATE_IOU;
-  const maxDistanceRatio = options?.maxDistanceRatio ?? DEFAULT_MAX_DISTANCE_RATIO;
+  const maxDistanceRatio =
+    options?.maxDistanceRatio ?? DEFAULT_MAX_DISTANCE_RATIO;
   const singleGateGrowth =
     options?.singleSampleGateGrowthPerSec ?? DEFAULT_SINGLE_SAMPLE_GATE_GROWTH;
   const newTrackCost = options?.newTrackCost ?? DEFAULT_NEW_TRACK_COST;
-  const historyLimit = Math.max(2, options?.kalmanHistoryLimit ?? DEFAULT_KALMAN_HISTORY_LIMIT);
+  const historyLimit = Math.max(
+    2,
+    options?.kalmanHistoryLimit ?? DEFAULT_KALMAN_HISTORY_LIMIT,
+  );
 
   let maxId = 0;
   const activeHistories = new Map<number, Box[]>();
@@ -533,7 +517,13 @@ export function track(
   if (predictedTracks.length > 0 && highIndices.length > 0) {
     const costMatrix = highIndices.map((detIdx) =>
       predictedTracks.map((tr) =>
-        associationCost(tr, batch[detIdx], maxDistanceRatio, singleGateGrowth, "high"),
+        associationCost(
+          tr,
+          batch[detIdx],
+          maxDistanceRatio,
+          singleGateGrowth,
+          "high",
+        ),
       ),
     );
     const matches = assign(costMatrix, newTrackCost);
@@ -550,7 +540,9 @@ export function track(
 
   // Stage 2: Associate remaining low-confidence detections against unmatched active tracks only,
   // suppressing detections that are clear intra-frame duplicates of Stage 1 matched detections.
-  const unmatchedTracks = predictedTracks.filter((_, idx) => !matchedTrackIndices.has(idx));
+  const unmatchedTracks = predictedTracks.filter(
+    (_, idx) => !matchedTrackIndices.has(idx),
+  );
   if (unmatchedTracks.length > 0 && lowIndices.length > 0) {
     const eligibleLowIndices = lowIndices.filter((detIdx) => {
       const det = batch[detIdx];
@@ -565,7 +557,13 @@ export function track(
     if (eligibleLowIndices.length > 0) {
       const costMatrix = eligibleLowIndices.map((detIdx) =>
         unmatchedTracks.map((tr) =>
-          associationCost(tr, batch[detIdx], maxDistanceRatio, singleGateGrowth, "low"),
+          associationCost(
+            tr,
+            batch[detIdx],
+            maxDistanceRatio,
+            singleGateGrowth,
+            "low",
+          ),
         ),
       );
       const matches = assign(costMatrix, newTrackCost);
@@ -617,12 +615,21 @@ function validateBoxGeometry(b: Box): void {
     b.h <= 0 ||
     !b.label.trim()
   ) {
-    throw new TrackOperationError("Invalid box geometry, timestamp, label, or track ID.");
+    throw new TrackOperationError(
+      "Invalid box geometry, timestamp, label, or track ID.",
+    );
   }
 }
 
 function sortObservations(obs: TrackObservation[]): TrackObservation[] {
-  return obs.slice().sort((a, b) => a.t - b.t || a.id - b.id || a.observationId.localeCompare(b.observationId));
+  return obs
+    .slice()
+    .sort(
+      (a, b) =>
+        a.t - b.t ||
+        a.id - b.id ||
+        a.observationId.localeCompare(b.observationId),
+    );
 }
 
 function nextTrackId(obs: readonly TrackObservation[]): number {
@@ -638,11 +645,16 @@ function findObservationIndex(
   t?: number,
 ): number {
   if (observationId) {
-    return obs.findIndex((o) => o.observationId === observationId && o.id === trackId);
+    return obs.findIndex(
+      (o) => o.observationId === observationId && o.id === trackId,
+    );
   }
   if (t !== undefined) {
     return obs.findIndex(
-      (o) => o.id === trackId && !o.excluded && Math.abs(o.t - t) <= DEFAULT_TIME_TOLERANCE,
+      (o) =>
+        o.id === trackId &&
+        !o.excluded &&
+        Math.abs(o.t - t) <= DEFAULT_TIME_TOLERANCE,
     );
   }
   return -1;
@@ -678,15 +690,28 @@ export function canMergeTracks(
   options?: { overlapToleranceSeconds?: number; allowCrossLabel?: boolean },
 ): MergeCompatibility {
   if (sourceTrackId === targetTrackId) {
-    return { compatible: false, reason: "Source and target track IDs must differ." };
+    return {
+      compatible: false,
+      reason: "Source and target track IDs must differ.",
+    };
   }
-  const sourceObs = state.observations.filter((o) => o.id === sourceTrackId && !o.excluded);
-  const targetObs = state.observations.filter((o) => o.id === targetTrackId && !o.excluded);
+  const sourceObs = state.observations.filter(
+    (o) => o.id === sourceTrackId && !o.excluded,
+  );
+  const targetObs = state.observations.filter(
+    (o) => o.id === targetTrackId && !o.excluded,
+  );
   if (!sourceObs.length) {
-    return { compatible: false, reason: `Track ${sourceTrackId} has no active observations.` };
+    return {
+      compatible: false,
+      reason: `Track ${sourceTrackId} has no active observations.`,
+    };
   }
   if (!targetObs.length) {
-    return { compatible: false, reason: `Track ${targetTrackId} has no active observations.` };
+    return {
+      compatible: false,
+      reason: `Track ${targetTrackId} has no active observations.`,
+    };
   }
 
   const tol = options?.overlapToleranceSeconds ?? DEFAULT_TIME_TOLERANCE;
@@ -702,10 +727,16 @@ export function canMergeTracks(
   }
 
   if (!options?.allowCrossLabel) {
-    const sourceLabels = new Set(sourceObs.map((o) => o.label).filter((l) => l !== "manual"));
-    const targetLabels = new Set(targetObs.map((o) => o.label).filter((l) => l !== "manual"));
+    const sourceLabels = new Set(
+      sourceObs.map((o) => o.label).filter((l) => l !== "manual"),
+    );
+    const targetLabels = new Set(
+      targetObs.map((o) => o.label).filter((l) => l !== "manual"),
+    );
     if (sourceLabels.size > 0 && targetLabels.size > 0) {
-      const hasShared = Array.from(sourceLabels).some((l) => targetLabels.has(l));
+      const hasShared = Array.from(sourceLabels).some((l) =>
+        targetLabels.has(l),
+      );
       if (!hasShared) {
         return {
           compatible: false,
@@ -723,7 +754,11 @@ function reduceOperation(
   trackNames: Readonly<Record<number, string>>,
   operation: TrackOperation,
   seq: number,
-): { observations: TrackObservation[]; trackNames: Record<number, string>; summary: string } {
+): {
+  observations: TrackObservation[];
+  trackNames: Record<number, string>;
+  summary: string;
+} {
   const nextNames: Record<number, string> = { ...trackNames };
 
   switch (operation.type) {
@@ -732,9 +767,15 @@ function reduceOperation(
       if (!Number.isFinite(splitTime)) {
         throw new TrackOperationError("Split time must be finite.");
       }
-      const active = observations.filter((o) => o.id === trackId && !o.excluded);
-      const before = active.filter((o) => o.t < splitTime - DEFAULT_TIME_TOLERANCE);
-      const after = active.filter((o) => o.t >= splitTime - DEFAULT_TIME_TOLERANCE);
+      const active = observations.filter(
+        (o) => o.id === trackId && !o.excluded,
+      );
+      const before = active.filter(
+        (o) => o.t < splitTime - DEFAULT_TIME_TOLERANCE,
+      );
+      const after = active.filter(
+        (o) => o.t >= splitTime - DEFAULT_TIME_TOLERANCE,
+      );
       if (!before.length || !after.length) {
         throw new TrackOperationError(
           `Cannot split track ${trackId} at ${splitTime} s: both sides must contain at least one active observation.`,
@@ -742,13 +783,17 @@ function reduceOperation(
       }
       const allocatedId = operation.newTrackId ?? nextTrackId(observations);
       if (!Number.isInteger(allocatedId) || allocatedId < 1) {
-        throw new TrackOperationError("New track ID must be a positive integer.");
+        throw new TrackOperationError(
+          "New track ID must be a positive integer.",
+        );
       }
       if (observations.some((o) => o.id === allocatedId && !o.excluded)) {
         throw new TrackOperationError(`Track ${allocatedId} already exists.`);
       }
       const nextObs = observations.map((o) =>
-        o.id === trackId && !o.excluded && o.t >= splitTime - DEFAULT_TIME_TOLERANCE
+        o.id === trackId &&
+        !o.excluded &&
+        o.t >= splitTime - DEFAULT_TIME_TOLERANCE
           ? Object.freeze({ ...o, id: allocatedId })
           : o,
       );
@@ -776,7 +821,9 @@ function reduceOperation(
         },
       );
       if (!check.compatible) {
-        throw new TrackOperationError(check.reason ?? "Incompatible track merge.");
+        throw new TrackOperationError(
+          check.reason ?? "Incompatible track merge.",
+        );
       }
       let moved = 0;
       const nextObs = observations.map((o) => {
@@ -799,9 +846,13 @@ function reduceOperation(
       if (!trimmed) {
         throw new TrackOperationError("Track name cannot be empty.");
       }
-      const exists = observations.some((o) => o.id === operation.trackId && !o.excluded);
+      const exists = observations.some(
+        (o) => o.id === operation.trackId && !o.excluded,
+      );
       if (!exists) {
-        throw new TrackOperationError(`Track ${operation.trackId} has no active observations.`);
+        throw new TrackOperationError(
+          `Track ${operation.trackId} has no active observations.`,
+        );
       }
       nextNames[operation.trackId] = trimmed;
       return {
@@ -822,7 +873,9 @@ function reduceOperation(
           return o;
         });
         if (count === 0) {
-          throw new TrackOperationError(`Track ${operation.trackId} has no active observations to exclude.`);
+          throw new TrackOperationError(
+            `Track ${operation.trackId} has no active observations to exclude.`,
+          );
         }
         return {
           observations: sortObservations(nextObs),
@@ -837,7 +890,9 @@ function reduceOperation(
         operation.t,
       );
       if (idx < 0 || observations[idx].excluded) {
-        throw new TrackOperationError("Target observation not found or already excluded.");
+        throw new TrackOperationError(
+          "Target observation not found or already excluded.",
+        );
       }
       const target = observations[idx];
       const nextObs = observations.map((o, i) =>
@@ -885,7 +940,9 @@ function reduceOperation(
         operation.t,
       );
       if (idx < 0 || observations[idx].excluded) {
-        throw new TrackOperationError("Target observation not found or excluded.");
+        throw new TrackOperationError(
+          "Target observation not found or excluded.",
+        );
       }
       const current = observations[idx];
       const updatedBox: Box = {
@@ -956,11 +1013,19 @@ export function applyTrackOperation(
 function replayEntries(
   baseObservations: readonly TrackObservation[],
   entries: readonly TrackAuditEntry[],
-): { observations: readonly TrackObservation[]; trackNames: Readonly<Record<number, string>> } {
+): {
+  observations: readonly TrackObservation[];
+  trackNames: Readonly<Record<number, string>>;
+} {
   let observations: readonly TrackObservation[] = baseObservations;
   let trackNames: Readonly<Record<number, string>> = {};
   for (const entry of entries) {
-    const next = reduceOperation(observations, trackNames, entry.operation, entry.seq);
+    const next = reduceOperation(
+      observations,
+      trackNames,
+      entry.operation,
+      entry.seq,
+    );
     observations = next.observations;
     trackNames = next.trackNames;
   }
@@ -1006,7 +1071,9 @@ export function replayTrackAudit(
   const replayed = replayEntries(initial.baseObservations, auditLog);
   return Object.freeze({
     baseObservations: initial.baseObservations,
-    operations: Object.freeze(auditLog.map((e) => Object.freeze(structuredClone(e)))),
+    operations: Object.freeze(
+      auditLog.map((e) => Object.freeze(structuredClone(e))),
+    ),
     redoStack: Object.freeze([]),
     observations: replayed.observations,
     trackNames: replayed.trackNames,
@@ -1015,180 +1082,4 @@ export function replayTrackAudit(
 
 export function getActiveBoxes(state: TrackLedgerState): Box[] {
   return state.observations.filter((o) => !o.excluded).map(cloneBox);
-}
-
-// ---------------------------------------------------------------------------
-// Tracking Quality Metrics: ID Switches & Fragmentation (Post-hoc Evaluation)
-// ---------------------------------------------------------------------------
-
-/**
- * Computes MOT tracking metrics (ID switches, fragmentations, MOTA) by aligning
- * tracked output against an independent reference truth sequence per timestamp.
- * Never invoked inside tracking inference.
- */
-export function measureTrackingMetrics(
-  tracked: readonly Box[],
-  truth: readonly Box[],
-  options?: TrackingMetricsOptions,
-): TrackingMetrics {
-  const timeTol = options?.timeToleranceSeconds ?? 0.02;
-  const minIou = options?.minIou ?? 0.3;
-  const maxDistPx = options?.maxCenterDistancePx;
-
-  const truthByTime = new Map<number, Box[]>();
-  const timestamps: number[] = [];
-  for (const b of truth) {
-    const existing = timestamps.find((t) => Math.abs(t - b.t) <= timeTol);
-    const key = existing ?? b.t;
-    if (existing === undefined) timestamps.push(key);
-    const list = truthByTime.get(key) ?? [];
-    list.push(b);
-    truthByTime.set(key, list);
-  }
-  for (const b of tracked) {
-    const existing = timestamps.find((t) => Math.abs(t - b.t) <= timeTol);
-    if (existing === undefined) timestamps.push(b.t);
-  }
-  timestamps.sort((a, b) => a - b);
-
-  const trackedByTime = new Map<number, Box[]>();
-  for (const b of tracked) {
-    const key = timestamps.find((t) => Math.abs(t - b.t) <= timeTol) ?? b.t;
-    const list = trackedByTime.get(key) ?? [];
-    list.push(b);
-    trackedByTime.set(key, list);
-  }
-
-  const perTruth = new Map<
-    number,
-    {
-      totalTruth: number;
-      matched: number;
-      missed: number;
-      idSwitches: number;
-      fragmentations: number;
-      lastMatchedPredId: number | null;
-      wasTrackedPrevFrame: boolean;
-      hasBeenTracked: boolean;
-    }
-  >();
-
-  let matchedCount = 0;
-  let missedCount = 0;
-  let falsePositiveCount = 0;
-  let idSwitches = 0;
-  let fragmentations = 0;
-
-  for (const t of timestamps) {
-    const gtFrame = truthByTime.get(t) ?? [];
-    const predFrame = trackedByTime.get(t) ?? [];
-
-    for (const g of gtFrame) {
-      if (!perTruth.has(g.id)) {
-        perTruth.set(g.id, {
-          totalTruth: 0,
-          matched: 0,
-          missed: 0,
-          idSwitches: 0,
-          fragmentations: 0,
-          lastMatchedPredId: null,
-          wasTrackedPrevFrame: false,
-          hasBeenTracked: false,
-        });
-      }
-      perTruth.get(g.id)!.totalTruth++;
-    }
-
-    if (gtFrame.length === 0) {
-      falsePositiveCount += predFrame.length;
-      continue;
-    }
-
-    if (predFrame.length === 0) {
-      missedCount += gtFrame.length;
-      for (const g of gtFrame) {
-        const st = perTruth.get(g.id)!;
-        st.missed++;
-        st.wasTrackedPrevFrame = false;
-      }
-      continue;
-    }
-
-    // Build cost matrix (rows = truth, cols = predictions), matching cost < 1.0.
-    const costs = gtFrame.map((g) =>
-      predFrame.map((p) => {
-        const iou = boxIou(g, p);
-        if (iou >= minIou) return 1 - iou;
-        if (maxDistPx !== undefined) {
-          const dist = Math.hypot(centerX(g) - centerX(p), centerY(g) - centerY(p));
-          if (dist <= maxDistPx) return 0.99 * (dist / Math.max(1e-6, maxDistPx));
-        }
-        return UNMATCHED_COST;
-      }),
-    );
-
-    const matches = assign(costs, 1.0);
-    const matchedPredSet = new Set<number>();
-
-    for (let i = 0; i < gtFrame.length; i++) {
-      const g = gtFrame[i];
-      const st = perTruth.get(g.id)!;
-      const predIdx = matches[i];
-      if (predIdx >= 0 && costs[i][predIdx] < 1.0) {
-        matchedPredSet.add(predIdx);
-        const predId = predFrame[predIdx].id;
-        matchedCount++;
-        st.matched++;
-        if (st.lastMatchedPredId !== null && st.lastMatchedPredId !== predId) {
-          idSwitches++;
-          st.idSwitches++;
-        }
-        if (st.hasBeenTracked && !st.wasTrackedPrevFrame) {
-          fragmentations++;
-          st.fragmentations++;
-        }
-        st.lastMatchedPredId = predId;
-        st.hasBeenTracked = true;
-        st.wasTrackedPrevFrame = true;
-      } else {
-        missedCount++;
-        st.missed++;
-        st.wasTrackedPrevFrame = false;
-      }
-    }
-
-    falsePositiveCount += predFrame.length - matchedPredSet.size;
-  }
-
-  const totalTruth = truth.length;
-  const totalPredicted = tracked.length;
-  const mota =
-    totalTruth > 0
-      ? 1 - (missedCount + falsePositiveCount + idSwitches) / totalTruth
-      : totalPredicted === 0
-        ? 1
-        : 0;
-
-  return {
-    truthTrackCount: perTruth.size,
-    predictedTrackCount: new Set(tracked.map((b) => b.id)).size,
-    totalTruth,
-    totalPredicted,
-    matchedCount,
-    missedCount,
-    falsePositiveCount,
-    idSwitches,
-    fragmentations,
-    mota,
-    perTruthTrack: Array.from(perTruth.entries())
-      .sort(([a], [b]) => a - b)
-      .map(([truthId, s]) => ({
-        truthId,
-        totalTruth: s.totalTruth,
-        matched: s.matched,
-        missed: s.missed,
-        idSwitches: s.idSwitches,
-        fragmentations: s.fragmentations,
-      })),
-  };
 }

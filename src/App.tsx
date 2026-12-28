@@ -11,7 +11,14 @@ import {
   stop,
 } from "./core/math";
 import { Info, Validation, names, save } from "./Info";
-import { analyze } from "./core/analyze";
+import { analyzeDetailed } from "./core/analyze";
+import { extractAllTrackBundles } from "./core/trajectories";
+import { MeasurementPanel } from "./components/measurements";
+import { CounterfactualPanel } from "./components/simulation";
+import { UncertaintyPanel } from "./components/uncertainty";
+import { ValidationDashboard } from "./components/validation";
+import { MethodologyView } from "./components/methodology";
+import { ExperimentalMultiCameraLab } from "./components/multicamera";
 import {
   buildExportReport,
   createLabStore,
@@ -55,11 +62,18 @@ export default function App({ route }: { route: string }) {
       {(home || demo || work || valid) && (
         <Lab {...{ home, demo, work, valid }} k={names[k] ? k : 0} />
       )}
-      {!demo && !work && !valid && <Info route={page} />}
+      {page === "methodology" ? (
+        <MethodologyView />
+      ) : page === "multicamera" ? (
+        <ExperimentalMultiCameraLab />
+      ) : (
+        !demo && !work && !valid && <Info route={page} />
+      )}
       <footer>
         Research prototype. Results require independent verification.　
         <a href="/documentation">Documentation</a>　
-        <a href="/privacy">Privacy</a>
+        <a href="/privacy">Privacy</a>　
+        <a href="/multicamera">Experimental multi-camera</a>
       </footer>
     </main>
   );
@@ -195,6 +209,12 @@ function Lab({
     [state.rows, project, gap, state.smooth],
   );
 
+  const measurementBundles = useMemo(
+    () =>
+      work ? extractAllTrackBundles(state.rows, project, { maxGapS: gap }) : [],
+    [work, state.rows, project, gap],
+  );
+
   const current = useMemo(
     () => selectCurrentObservations(paths, state.clock.time, state.actualHz),
     [paths, state.clock.time, state.actualHz],
@@ -215,7 +235,9 @@ function Lab({
     return paths[0]
       ?.flatMap((a) => {
         const other = map.get(a.t);
-        return other ? [{ t: a.t, d: Math.hypot(a.X - other.X, a.Y - other.Y) }] : [];
+        return other
+          ? [{ t: a.t, d: Math.hypot(a.X - other.X, a.Y - other.Y) }]
+          : [];
       })
       .sort((a, b) => a.d - b.d)[0];
   }, [paths]);
@@ -330,27 +352,30 @@ function Lab({
     controllerRef.current = new AbortController();
     const { start, end, hz, mode, analysisWidth, clock } = store.getState();
     try {
-      if (
-        !(
-          end > start &&
-          start >= 0 &&
-          end <= clock.duration &&
-          hz >= 1 &&
-          hz <= 30 &&
-          (end - start) * hz <= 1800
-        )
-      ) {
+      if (!(
+        end > start &&
+        start >= 0 &&
+        end <= clock.duration &&
+        hz >= 1 &&
+        hz <= 30 &&
+        (end - start) * hz <= 1800
+      )) {
         throw Error("Choose a valid interval up to 1,800 samples");
       }
-      const data = await analyze(
-        videoRef.current!,
-        mode === "Color",
-        hz,
-        start,
-        end,
-        analysisWidth,
-        controllerRef.current.signal,
-        (statusText) => {
+      const sourceFile = store.getState().sourceFile;
+      const signal = controllerRef.current.signal;
+      // The WebCodecs demux path uses a full source buffer. Bound that allocation.
+      const sourceBuffer =
+        sourceFile && sourceFile.size <= 32 * 1024 * 1024
+          ? await sourceFile.arrayBuffer()
+          : null;
+      const result = await analyzeDetailed({
+        video: videoRef.current,
+        sourceBuffer,
+        color: mode === "Color",
+        config: { startSec: start, endSec: end, hz, widthPx: analysisWidth },
+        signal,
+        progress: (statusText) => {
           if (store.getState().sourceToken !== runToken) return;
           store.getState().setMessage(statusText);
           if (videoRef.current) {
@@ -359,13 +384,19 @@ function Lab({
               .seekClock(videoRef.current.currentTime, "analysis");
           }
         },
-      );
+      });
+      const data = result.rows;
       if (
         store
           .getState()
           .applyAnalysisResult(runToken, data, hz, mode, analysisWidth)
       ) {
         seek(data[0]?.t ?? start, "analysis");
+        store
+          .getState()
+          .setMessage(
+            `${mode} · ${data.length} detections · ${result.decodeBackend} · ${result.timingSource}`,
+          );
       }
     } catch (e) {
       if (store.getState().sourceToken === runToken) {
@@ -413,7 +444,11 @@ function Lab({
     );
     doc.addImage(c.toDataURL(), "PNG", 15, 29, 130, 73);
     doc.text(
-      "Speed by time (" + unit + "/s), 0 to " + fmt(state.clock.duration) + " s",
+      "Speed by time (" +
+        unit +
+        "/s), 0 to " +
+        fmt(state.clock.duration) +
+        " s",
       15,
       112,
     );
@@ -530,7 +565,9 @@ function Lab({
       return;
     }
     if (migrated.project.k !== k) {
-      store.getState().setMessage("Open workspace/" + migrated.project.k + " first");
+      store
+        .getState()
+        .setMessage("Open workspace/" + migrated.project.k + " first");
       return;
     }
     pause();
@@ -732,10 +769,51 @@ function Lab({
           />
         </div>
       )}
+      {work && (
+        <>
+          <MeasurementPanel
+            bundles={measurementBundles}
+            selectedTrackId={state.selectedTrackId}
+            comparisonTrackId={
+              paths.find((item) => item[0]?.id !== state.selectedTrackId)?.[0]
+                ?.id
+            }
+            currentTimeS={state.clock.time}
+            onSeekTimeS={(time) => seek(time, "seek")}
+          />
+          <CounterfactualPanel
+            paths={paths}
+            unit={unit}
+            selectedTrackId={state.selectedTrackId}
+            currentTimeSec={state.clock.time}
+            maxGapSec={gap}
+            durationSec={state.clock.duration}
+          />
+          {selectedObservation &&
+            !state.clock.playing &&
+            (!state.points.length || project) && (
+              <UncertaintyPanel
+                rows={state.rows}
+                points={state.points}
+                gapS={gap}
+                trackId={state.selectedTrackId}
+                selectedTrackIndex={track.indexOf(selectedObservation)}
+                currentTimeS={state.clock.time}
+              />
+            )}
+        </>
+      )}
+      {valid && (
+        <ValidationDashboard
+          sceneIndex={k}
+          rows={state.rows}
+          onDownload={save}
+        />
+      )}
       {(valid || (demo && stage === 9) || home) && (
         <Validation rows={state.rows} k={k} />
       )}
-      {demo && stage === 10 && <Info route="methodology" />}
+      {demo && stage === 10 && <MethodologyView />}
       {work && (
         <ProjectActionsBar
           onSaveLocal={saveLocally}
@@ -746,9 +824,7 @@ function Lab({
             )
           }
           onExportJson={() => save("analysis.json", JSON.stringify(report))}
-          onExportCsv={() =>
-            save("tracks.csv", formatTracksCsv(paths, unit))
-          }
+          onExportCsv={() => save("tracks.csv", formatTracksCsv(paths, unit))}
           onExportPdf={exportPdf}
         />
       )}

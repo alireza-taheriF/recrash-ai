@@ -1,3 +1,4 @@
+import { measureTrackingMetrics } from "../../../src/core/trackingEvaluation";
 import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -9,7 +10,6 @@ import {
   createGapPolicy,
   createTrackLedger,
   getActiveBoxes,
-  measureTrackingMetrics,
   redoTrackOperation,
   replayTrackAudit,
   track,
@@ -26,7 +26,10 @@ import {
   type SequenceFrame,
 } from "./fixtures";
 
-function runSequence(frames: SequenceFrame[], options?: TrackingOptions): Box[] {
+function runSequence(
+  frames: SequenceFrame[],
+  options?: TrackingOptions,
+): Box[] {
   const rows: Box[] = [];
   for (const frame of frames) {
     const batch = frame.detections.map((b) => ({ ...b }));
@@ -54,7 +57,10 @@ describe("03 · Tracking association, Kalman prediction and gap policy", () => {
     const policy = createGapPolicy({ sampleRateHz: 1, maxMissedSamples: 1 });
     expect(policy.maxGapSeconds).toBeGreaterThan(2);
 
-    const tracked = runSequence(frames, { sampleRateHz: 1, maxMissedSamples: 1 });
+    const tracked = runSequence(frames, {
+      sampleRateHz: 1,
+      maxMissedSamples: 1,
+    });
     const truth = frames.flatMap((f) => f.truth);
     const uniqueIds = new Set(tracked.map((b) => b.id));
 
@@ -220,7 +226,9 @@ describe("03 · Immutable audited track lifecycle, undo/redo and replay", () => 
       { type: "correct", trackId: 1, t: 0.1, patch: { x: 22, y: 21 } },
       "2026-12-27T00:00:04.000Z",
     );
-    const correctedObs = ledger.observations.find((o) => o.id === 1 && o.t === 0.1);
+    const correctedObs = ledger.observations.find(
+      (o) => o.id === 1 && o.t === 0.1,
+    );
     expect(correctedObs?.provenance).toBe("corrected");
     expect(correctedObs?.x).toBe(22);
     expect(correctedObs?.original?.x).toBe(20);
@@ -244,7 +252,9 @@ describe("03 · Immutable audited track lifecycle, undo/redo and replay", () => 
       "2026-12-27T00:00:06.000Z",
     );
     expect(getActiveBoxes(ledger).filter((b) => b.id === 2)).toHaveLength(1);
-    expect(ledger.observations.filter((o) => o.id === 2 && o.excluded)).toHaveLength(1);
+    expect(
+      ledger.observations.filter((o) => o.id === 2 && o.excluded),
+    ).toHaveLength(1);
 
     // Verify original input array was never mutated
     expect(seedRows).toEqual(rawBefore);
@@ -263,16 +273,18 @@ describe("03 · Immutable audited track lifecycle, undo/redo and replay", () => 
     }
     expect(unwound.operations).toHaveLength(0);
     expect(unwound.redoStack).toHaveLength(6);
-    expect(getActiveBoxes(unwound)).toEqual(createTrackLedger(seedRows).observations.map((o) => ({
-      id: o.id,
-      t: o.t,
-      x: o.x,
-      y: o.y,
-      w: o.w,
-      h: o.h,
-      label: o.label,
-      score: o.score,
-    })));
+    expect(getActiveBoxes(unwound)).toEqual(
+      createTrackLedger(seedRows).observations.map((o) => ({
+        id: o.id,
+        t: o.t,
+        x: o.x,
+        y: o.y,
+        w: o.w,
+        h: o.h,
+        label: o.label,
+        score: o.score,
+      })),
+    );
     expect(unwound.trackNames).toEqual({});
 
     // Verify full redo restores exact final state
@@ -292,7 +304,11 @@ describe("03 · Immutable audited track lifecycle, undo/redo and replay", () => 
     expect(overlapCheck.compatible).toBe(false);
     expect(overlapCheck.reason).toContain("overlap");
     expect(() =>
-      applyTrackOperation(ledger, { type: "merge", sourceTrackId: 2, targetTrackId: 1 }),
+      applyTrackOperation(ledger, {
+        type: "merge",
+        sourceTrackId: 2,
+        targetTrackId: 1,
+      }),
     ).toThrow(TrackOperationError);
 
     // Non-overlapping timestamps but mismatched labels ("car" vs "bus")
