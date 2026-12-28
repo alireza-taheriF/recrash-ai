@@ -226,6 +226,8 @@ export async function analyzeDetailed(
           throw err;
         }
         if (!video) throw err;
+        rows.length = 0;
+        frames.length = 0;
       }
     }
 

@@ -365,10 +365,18 @@ function Lab({
       const sourceFile = store.getState().sourceFile;
       const signal = controllerRef.current.signal;
       // The WebCodecs demux path uses a full source buffer. Bound that allocation.
-      const sourceBuffer =
+      let sourceBuffer =
         sourceFile && sourceFile.size <= 32 * 1024 * 1024
           ? await sourceFile.arrayBuffer()
           : null;
+      if (
+        !sourceFile &&
+        store.getState().source.kind === "synthetic" &&
+        typeof VideoDecoder !== "undefined"
+      ) {
+        const response = await fetch(`/${k}.mp4`, { signal });
+        if (response.ok) sourceBuffer = await response.arrayBuffer();
+      }
       const result = await analyzeDetailed({
         video: videoRef.current,
         sourceBuffer,

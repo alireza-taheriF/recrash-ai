@@ -14,6 +14,7 @@ type VehicleMeshProps = {
   quality: QualityProfile;
   showVectors: boolean;
   showLabels: boolean;
+  labelPortal: React.RefObject<HTMLDivElement>;
   showContactBoundary: boolean;
   contactAlert: boolean;
   uncertainty?: UncertaintyEnvelope;
@@ -29,6 +30,7 @@ export function VehicleMesh({
   quality,
   showVectors,
   showLabels,
+  labelPortal,
   showContactBoundary,
   contactAlert,
   uncertainty,
@@ -396,7 +398,7 @@ export function VehicleMesh({
 
       {/* Floating telemetry / provenance label */}
       {showLabels && (
-        <Html
+        <Html portal={labelPortal}
           position={[0, metric ? spec.height + 0.85 : 1.5, 0]}
           center
           distanceFactor={24}

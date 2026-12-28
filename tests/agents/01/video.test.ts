@@ -22,6 +22,8 @@ import {
   validateTrimAndSampling,
 } from "../../../src/core/video";
 
+import { seekNativeVideoFrame } from "../../../src/core/video/decoder";
+
 const FIXTURES_DIR = path.resolve(__dirname, "fixtures");
 const PUBLIC_DIR = path.resolve(__dirname, "../../../public");
 
@@ -410,6 +412,33 @@ describe("01 · VideoSyncClock: PTS sync, reverse, stepping, loop, rates, and re
 });
 
 describe("01 · Decoders, worker protocol preservation, and repeated cancellation", () => {
+
+  it("falls back to approximate timing when a decoded seek emits no frame events", async () => {
+    vi.useFakeTimers();
+    const registry = new MediaResourceRegistry();
+    const { video, getListenerCount } = createMockVideoElement({
+      duration: 2,
+      width: 480,
+      height: 270,
+      withRvfc: true,
+      seekDelayMs: 10000,
+    });
+    try {
+      const result = seekNativeVideoFrame(video, 0.5, undefined, registry);
+      await vi.advanceTimersByTimeAsync(2500);
+      await expect(result).resolves.toMatchObject({
+        presentationTimeSec: 0.5,
+        timingSource: "seek-approximate",
+        isApproximate: true,
+      });
+      expect(registry.getActiveCount()).toBe(0);
+      expect(getListenerCount()).toBe(0);
+    } finally {
+      vi.clearAllTimers();
+      vi.useRealTimers();
+    }
+  });
+
   it("preserves /worker.mjs protocol, separates requested vs rVFC presentation times, and scales to 480px", async () => {
     const env = createMockCanvasEnvironment();
     const registry = new MediaResourceRegistry();

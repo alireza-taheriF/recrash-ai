@@ -101,7 +101,7 @@ const consoleErrors = [];
 const networkViolations = [];
 const workerAssetsSeen = new Set();
 
-page.on("pageerror", (e) => pageErrors.push(String(e)));
+page.on("pageerror", (e) => pageErrors.push(e.stack || String(e)));
 page.on("console", (msg) => {
   if (msg.type() === "error") consoleErrors.push(msg.text().slice(0, 300));
 });
@@ -300,7 +300,7 @@ await record("AT-18", "Synthetic validation view, bias response and errors CSV",
   assert.notEqual(beforeText, afterText, "Reference bias slider did not update evaluation output");
 
   const dlPromise = page.waitForEvent("download");
-  await clickBtn("Download errors CSV");
+  await legacyValidation.getByRole("button", { name: "Download errors CSV", exact: true }).click();
   const dl = await dlPromise;
   const csvPath = path.join(OUT_DIR, dl.suggestedFilename());
   await dl.saveAs(csvPath);
@@ -337,8 +337,8 @@ await record("AT-11", "Initial media time synchronization (2.6s), SVG overlay an
   assert(scenePolygons > 10 || sceneCanvas > 0, "Expected software polygons or a WebGL canvas");
 
   // Accessible timeline & rate controls
-  assert(await page.getByLabel("Time").isVisible());
-  assert(await page.getByLabel("Rate").isVisible());
+  assert(await page.getByLabel("Time", { exact: true }).isVisible());
+  assert(await page.getByLabel("Rate", { exact: true }).isVisible());
   await page.screenshot({ path: path.join(OUT_DIR, "workspace.png") });
   return { currentTime, overlayRects, scenePolygons, sceneCanvas };
 });
@@ -406,7 +406,8 @@ await record("AT-20", "JSON, CSV and PDF exports download and content integrity"
   }
 
   const jsonObj = JSON.parse(fs.readFileSync(downloaded["JSON"], "utf8"));
-  assert.equal(jsonObj.version, "1.0");
+  assert.equal(jsonObj.version, "2.0");
+  assert.equal(jsonObj.session.schemaVersion, "2.0");
   assert(Array.isArray(jsonObj.rows) && jsonObj.rows.length > 0);
   assert(jsonObj.calibrationFit && typeof jsonObj.calibrationFit.rmsePx === "number");
 

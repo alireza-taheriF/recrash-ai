@@ -104,9 +104,7 @@ function CameraRig({
       return;
     }
     const down = (e: KeyboardEvent) => {
-      if (
-        ["KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE"].includes(e.code)
-      ) {
+      if (["KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE"].includes(e.code)) {
         keysRef.current.add(e.code);
       }
     };
@@ -125,7 +123,9 @@ function CameraRig({
     const speed = 14 * Math.min(0.1, delta);
     const forward = new THREE.Vector3();
     camera.getWorldDirection(forward);
-    const right = new THREE.Vector3().crossVectors(forward, camera.up).normalize();
+    const right = new THREE.Vector3()
+      .crossVectors(forward, camera.up)
+      .normalize();
     const move = new THREE.Vector3();
     if (keysRef.current.has("KeyW")) move.addScaledVector(forward, speed);
     if (keysRef.current.has("KeyS")) move.addScaledVector(forward, -speed);
@@ -230,7 +230,9 @@ export default function ThreeSceneCanvas(props: ThreeSceneCanvasProps) {
     colorFn,
   } = props;
 
-  const [controller] = useState(() => new AdaptiveQualityController(qualityTier));
+  const [controller] = useState(
+    () => new AdaptiveQualityController(qualityTier),
+  );
   useEffect(() => {
     if (controller.getTier() !== qualityTier) {
       controller.setTier(qualityTier);
@@ -244,81 +246,95 @@ export default function ThreeSceneCanvas(props: ThreeSceneCanvasProps) {
     [vehicles, ghostVehicle],
   );
 
+  const labelPortal = useRef<HTMLDivElement>(null!);
   return (
-    <Canvas
-      dpr={quality.dpr}
-      shadows={quality.shadows}
-      gl={{
-        antialias: quality.antialias,
-        powerPreference: "high-performance",
-        preserveDrawingBuffer: false,
-      }}
-      onCreated={({ gl }) => {
-        const dom = gl.domElement;
-        const handleLost = (e: Event) => {
-          e.preventDefault();
-          onContextLost("WebGL context lost");
-        };
-        dom.addEventListener("webglcontextlost", handleLost, false);
-      }}
-      style={{ width: "100%", height: "100%", display: "block" }}
-    >
-      <color attach="background" args={["#0e1926"]} />
-      <ambientLight intensity={0.75} />
-      <hemisphereLight args={["#93c5fd", "#1e293b", 0.55]} />
-      <directionalLight
-        position={[24, 34, 18]}
-        intensity={1.15}
-        castShadow={quality.shadows}
-        shadow-mapSize-width={1024}
-        shadow-mapSize-height={1024}
+    <div style={{ position: "relative", width: "100%", height: "100%" }}>
+      <div
+        ref={labelPortal}
+        style={{
+          position: "absolute",
+          inset: 0,
+          pointerEvents: "none",
+          zIndex: 1,
+        }}
       />
+      <Canvas
+        dpr={quality.dpr}
+        shadows={quality.shadows}
+        gl={{
+          antialias: quality.antialias,
+          powerPreference: "high-performance",
+          preserveDrawingBuffer: false,
+        }}
+        onCreated={({ gl }) => {
+          const dom = gl.domElement;
+          const handleLost = (e: Event) => {
+            e.preventDefault();
+            onContextLost("WebGL context lost");
+          };
+          dom.addEventListener("webglcontextlost", handleLost, false);
+        }}
+        style={{ width: "100%", height: "100%", display: "block" }}
+      >
+        <color attach="background" args={["#0e1926"]} />
+        <ambientLight intensity={0.75} />
+        <hemisphereLight args={["#93c5fd", "#1e293b", 0.55]} />
+        <directionalLight
+          position={[24, 34, 18]}
+          intensity={1.15}
+          castShadow={quality.shadows}
+          shadow-mapSize-width={1024}
+          shadow-mapSize-height={1024}
+        />
 
-      <CameraRig pose={cameraPose} preset={cameraPreset} />
-      <AdaptiveQualityProbe
-        controller={controller}
-        onTierChange={onQualityTierChange}
-        onFrameStats={onFrameStats}
-      />
+        <CameraRig pose={cameraPose} preset={cameraPreset} />
+        <AdaptiveQualityProbe
+          controller={controller}
+          onTierChange={onQualityTierChange}
+          onFrameStats={onFrameStats}
+        />
 
-      <ProceduralEnvironment
-        showScenery={overlays.scenery}
-        showGrid={overlays.grid}
-        metric={metric}
-        mode={mode}
-        quality={quality}
-      />
-
-      <SceneOverlays3D
-        segments={segments}
-        comparisonSegments={comparisonSegments}
-        showTrajectories={overlays.trajectories}
-        showFrustum={overlays.frustum}
-        showRulers={overlays.rulers}
-        showLabels={overlays.labels}
-        metric={metric}
-        frustum={frustum}
-        ruler={ruler}
-        colorFn={colorFn}
-      />
-
-      {allRenderVehicles.map((vehicle) => (
-        <VehicleMesh
-          key={`${vehicle.isGhost ? "sim" : "obs"}-${vehicle.id}`}
-          vehicle={vehicle}
-          accentColor={colorFn(vehicle.id)}
-          selected={vehicle.id === selectedId}
+        <ProceduralEnvironment
+          showScenery={overlays.scenery}
+          showGrid={overlays.grid}
           metric={metric}
           mode={mode}
           quality={quality}
-          showVectors={overlays.vectors}
-          showLabels={overlays.labels}
-          showContactBoundary={overlays.contactBoundaries}
-          contactAlert={contactAlertIds.has(vehicle.id)}
-          uncertainty={uncertainty?.[vehicle.id]}
-          onSelect={onSelect}
         />
-      ))}
-    </Canvas>
+
+        <SceneOverlays3D
+          segments={segments}
+          comparisonSegments={comparisonSegments}
+          showTrajectories={overlays.trajectories}
+          showFrustum={overlays.frustum}
+          showRulers={overlays.rulers}
+          showLabels={overlays.labels}
+          labelPortal={labelPortal}
+          metric={metric}
+          frustum={frustum}
+          ruler={ruler}
+          colorFn={colorFn}
+        />
+
+        {allRenderVehicles.map((vehicle) => (
+          <VehicleMesh
+            key={`${vehicle.isGhost ? "sim" : "obs"}-${vehicle.id}`}
+            vehicle={vehicle}
+            accentColor={colorFn(vehicle.id)}
+            selected={vehicle.id === selectedId}
+            metric={metric}
+            mode={mode}
+            quality={quality}
+            showVectors={overlays.vectors}
+            showLabels={overlays.labels}
+            labelPortal={labelPortal}
+            showContactBoundary={overlays.contactBoundaries}
+            contactAlert={contactAlertIds.has(vehicle.id)}
+            uncertainty={uncertainty?.[vehicle.id]}
+            onSelect={onSelect}
+          />
+        ))}
+      </Canvas>
+    </div>
   );
 }
