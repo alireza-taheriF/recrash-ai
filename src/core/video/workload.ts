@@ -99,6 +99,9 @@ export function validateTrimAndSampling(
     Math.round((analysisWidthPx * videoHeightPx) / videoWidthPx),
   );
 
+  if (analysisHeightPx > 8192 || analysisHeightPx * analysisWidthPx > 8_400_000) {
+    throw new MediaValidationError("INVALID_DIMENSIONS", "Frame too large. Reduce the analysis width.");
+  }
   return {
     trimStartSec,
     trimEndSec,

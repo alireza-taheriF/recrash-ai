@@ -319,7 +319,8 @@ export async function decodeFramesNative(
       );
       throwIfAborted(signal);
 
-      observedSource = seekRes.timingSource;
+      // A later successful callback cannot upgrade earlier approximate observations.
+      if (seekRes.isApproximate) observedSource = "seek-approximate";
       ctx.drawImage(video, 0, 0, norm.analysisWidthPx, norm.analysisHeightPx);
       const { data } = ctx.getImageData(
         0,
@@ -389,19 +390,20 @@ export function selectRequiredDecodeIndices(
   targetIndices: number[],
 ): { decodeOrderIndices: number[]; targetIndexSet: Set<number> } {
   const targetIndexSet = new Set(targetIndices);
-  const required = new Set<number>();
-  for (const targetIdx of targetIndices) {
-    let keyIdx = targetIdx;
-    while (keyIdx > 0 && !frames[keyIdx].isKeyFrame) {
-      keyIdx--;
-    }
-    for (let i = keyIdx; i <= targetIdx; i++) {
-      required.add(i);
-    }
-  }
-  const decodeOrderIndices = Array.from(required).sort(
+  // B-frames can depend on references later in presentation order. Walk
+  // backwards in decode order to include dependencies once per target GOP.
+  const sorted = frames.map((_, i) => i).sort(
     (a, b) => frames[a].decodeTimeSec - frames[b].decodeTimeSec || a - b,
   );
+  const decodeOrderIndices: number[] = [];
+  let required = false;
+  for (let i = sorted.length - 1; i >= 0; i--) {
+    const idx = sorted[i];
+    required ||= targetIndexSet.has(idx);
+    if (required) decodeOrderIndices.push(idx);
+    if (frames[idx].isKeyFrame) required = false;
+  }
+  decodeOrderIndices.reverse();
   return { decodeOrderIndices, targetIndexSet };
 }
 
@@ -476,7 +478,8 @@ export async function decodeFramesWithWebCodecs(
     if (!match) continue;
     const fIdx = match.frame.index;
     const list = targetsByFrameIndex.get(fIdx);
-    if (list) list.push(i);
+    // Oversampling must not duplicate observations at a single presentation time.
+    if (list) continue;
     else {
       targetsByFrameIndex.set(fIdx, [i]);
       targetFrameIndices.push(fIdx);
@@ -505,13 +508,31 @@ export async function decodeFramesWithWebCodecs(
     frame: DecodedFrame;
   }[] = [];
   let decodeError: Error | null = null;
+  let decodedCount = 0;
+  let lastScheduleIndex = -1;
+  const drain = async () => {
+    capturedFrames.sort((a, b) => a.scheduleIndex - b.scheduleIndex);
+    while (capturedFrames.length) {
+      throwIfAborted(signal);
+      const item = capturedFrames.shift()!;
+      if (item.scheduleIndex <= lastScheduleIndex) {
+        throw new MediaValidationError("DECODE_FAILED", "Unordered decoder output.");
+      }
+      lastScheduleIndex = item.scheduleIndex;
+      await onFrame(item.frame, item.scheduleIndex, schedule.length);
+      decodedCount++;
+    }
+  };
 
   const decoder = registry.trackDecoder(
     new VideoDecoder({
       output: (videoFrame: VideoFrame) => {
         registry.trackFrame(videoFrame);
         try {
-          if (signal?.aborted) return;
+          if (signal?.aborted || decodeError) return;
+          if (capturedFrames.length * canvas.width * canvas.height * 4 >= 48 * 1024 * 1024) {
+            throw new Error("Decoder exceeded the 48 MiB output queue.");
+          }
           const ptsSec = videoFrame.timestamp / 1_000_000;
           const match = resolveNearestIndexedFrame(trackInfo.frames, ptsSec);
           if (!match) return;
@@ -557,6 +578,8 @@ export async function decodeFramesWithWebCodecs(
               },
             });
           }
+        } catch (e) {
+          decodeError = new MediaValidationError("DECODE_FAILED", String(e));
         } finally {
           registry.releaseFrame(videoFrame);
         }
@@ -586,25 +609,32 @@ export async function decodeFramesWithWebCodecs(
         data: bytes.subarray(f.byteOffset, f.byteOffset + f.byteSize),
       });
       decoder.decode(chunk);
+      // Let the consumer finish inference before feeding another large batch.
+      // No callback should retain VideoFrame handles while waiting on a worker.
+      const deadline = performance.now() + 5000;
+      while (decoder.decodeQueueSize > 3) {
+        throwIfAborted(signal);
+        if (decodeError) throw decodeError;
+        if (performance.now() > deadline) {
+          throw new MediaValidationError("DECODE_FAILED", "Decoder stalled.");
+        }
+        await new Promise(resolve => setTimeout(resolve, 2));
+      }
+      if (capturedFrames.length) await drain();
     }
     throwIfAborted(signal);
     await decoder.flush();
     throwIfAborted(signal);
     if (decodeError) throw decodeError;
 
-    capturedFrames.sort((a, b) => a.scheduleIndex - b.scheduleIndex);
-    for (let i = 0; i < capturedFrames.length; i++) {
-      throwIfAborted(signal);
-      await onFrame(
-        capturedFrames[i].frame,
-        capturedFrames[i].scheduleIndex,
-        schedule.length,
-      );
+    await drain();
+    if (!decodedCount || decodedCount !== targetFrameIndices.length) {
+      throw new MediaValidationError("DECODE_FAILED", "Incomplete indexed video output.");
     }
     return {
       timingSource: "webcodecs",
       decodeBackend: "webcodecs",
-      decodedCount: capturedFrames.length,
+      decodedCount,
       trackInfo,
     };
   } finally {

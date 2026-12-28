@@ -355,6 +355,7 @@ export function Scene({
     <div
       className={`scene ${styles.viewport}`}
       data-scene-backend={activeBackend}
+      data-scene-time={t}
       data-scene-camera={cameraPreset}
       data-scene-mode={mode}
       data-scene-quality={qualityTier}

@@ -777,3 +777,21 @@ describe("01 · VideoTransportControls UI component", () => {
     expect(html).toContain("Workload: 60 samples");
   });
 });
+
+describe("bounded and presentation-aware analysis", () => {
+  it("includes forward presentation references when decoding B-frames", () => {
+    const frames = parseVideoContainer(fs.readFileSync(path.join(FIXTURES_DIR,"vfr.mp4"))).frames.slice(0,3);
+    frames.forEach((f,i)=>{f.decodeTimeSec=[0,2,1][i];f.isKeyFrame=i===0;});
+    expect(selectRequiredDecodeIndices(frames,[1]).decodeOrderIndices).toEqual([0,2,1]);
+  });
+  it("rejects oversized sample tables before allocating memory", () => {
+    const bytes=fs.readFileSync(path.join(FIXTURES_DIR,"vfr.mp4"));
+    const offset=bytes.indexOf("stts");
+    expect(offset).toBeGreaterThan(0);
+    bytes.writeUInt32BE(0xffffffff,offset+12);
+    expect(()=>parseVideoContainer(bytes)).toThrow(/120,000/);
+  });
+  it("rejects excessive canvas heights",()=>{
+    expect(()=>validateTrimAndSampling({startSec:0,endSec:1,hz:5,widthPx:960},1,1,10000)).toThrow(/too large/i);
+  });
+});

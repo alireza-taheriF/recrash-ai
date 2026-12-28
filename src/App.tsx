@@ -104,6 +104,7 @@ function Lab({
   const [url, setUrl] = useState("/" + k + ".mp4");
   const [{stage,auto},dispatch]=useReducer(demoReducer,createInitialDemoState());
   const [editing, setEditing] = useState(false);
+  const [cpuOnly, setCpuOnly] = useState(false);
   const isFirstSyntheticLoad = useRef(true);
 
   useEffect(() => {
@@ -185,6 +186,17 @@ function Lab({
 
   useEffect(() => {
     if (!state.clock.playing) return;
+    const element = videoRef.current;
+    if (element && typeof element.requestVideoFrameCallback === "function") {
+      let handle = 0;
+      const tick: VideoFrameRequestCallback = (_, metadata) => {
+        if (!store.getState().clock.playing) return;
+        store.getState().seekClock(metadata.mediaTime, "playback");
+        handle = element.requestVideoFrameCallback(tick);
+      };
+      handle = element.requestVideoFrameCallback(tick);
+      return () => element.cancelVideoFrameCallback(handle);
+    }
     let raf = 0;
     function frame() {
       const v = videoRef.current;
@@ -376,6 +388,7 @@ function Lab({
         if (response.ok) sourceBuffer = await response.arrayBuffer();
       }
       const result = await analyzeDetailed({
+        cpuOnly,
         video: videoRef.current,
         sourceBuffer,
         color: mode === "Color",
@@ -401,7 +414,10 @@ function Lab({
         store
           .getState()
           .setMessage(
-            `${mode} · ${data.length} detections · ${result.decodeBackend} · ${result.timingSource}`,
+            `${mode} · ${data.length} detections · ${result.decodeBackend} · ${result.timingSource} · ${result.frames.length} frames` +
+            (result.variableFrameRate ? " · VFR" : "") +
+            (result.inference ? ` · ${result.inference.activeBackend} · ${result.inference.cacheState} · ${result.inference.integrityState}` +
+              (result.inference.fallbackReason ? ` · ${result.inference.fallbackReason}` : "") : ""),
           );
       }
     } catch (e) {
@@ -618,6 +634,8 @@ function Lab({
       )}
       {work && (
         <AnalysisToolbar
+          cpuOnly={cpuOnly}
+          onCpuOnly={setCpuOnly}
           fileRef={fileRef}
           busy={state.busy}
           mode={state.mode}

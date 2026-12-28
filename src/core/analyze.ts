@@ -29,6 +29,7 @@ export interface WorkerLike {
 }
 
 export interface AnalyzeDetailedOptions {
+  cpuOnly?: boolean;
   video?: HTMLVideoElement | null;
   /** Optional raw MP4/WebM bytes to enable WebCodecs decode and exact container PTS indexing. */
   sourceBuffer?: ArrayBuffer | Uint8Array | null;
@@ -48,6 +49,7 @@ function runWorkerWithAbort(
   worker: WorkerLike,
   payload: { w: number; h: number; data: Uint8ClampedArray; color: boolean },
   signal: AbortSignal,
+  typed?: { cpuOnly: boolean; progress: (message: string) => void; report: (info: AnalysisResult["inference"]) => void },
 ): Promise<Box[]> {
   return new Promise<Box[]>((resolve, reject) => {
     if (signal.aborted) {
@@ -55,7 +57,13 @@ function runWorkerWithAbort(
       return;
     }
     let settled = false;
+    const timeout = setTimeout(() => {
+      settled = true;
+      cleanup();
+      reject(new Error("Detector timed out. Retry in CPU mode."));
+    }, 90_000);
     const cleanup = () => {
+      clearTimeout(timeout);
       signal.removeEventListener("abort", onAbort);
       worker.onmessage = null;
       worker.onerror = null;
@@ -70,9 +78,18 @@ function runWorkerWithAbort(
     signal.addEventListener("abort", onAbort, { once: true });
     worker.onmessage = (e) => {
       if (settled) return;
+      if (e.data?.type === "progress") {
+        typed?.progress(e.data.event.message);
+        return;
+      }
       settled = true;
       cleanup();
-      if (typeof e.data === "string") {
+      if (e.data?.type === "result") {
+        const result = e.data.payload;
+        if (!result.ok) return reject(new Error(result.message));
+        typed?.report(result.telemetry);
+        resolve(result.boxes);
+      } else if (typeof e.data === "string") {
         reject(new Error(e.data));
       } else {
         resolve(e.data as Box[]);
@@ -85,8 +102,16 @@ function runWorkerWithAbort(
       reject(new Error(e.message || "Worker execution error"));
     };
 
-    // Preserve exact worker message protocol: { w, h, data, color } with transferable buffer
-    worker.postMessage(payload, [payload.data.buffer]);
+    // Injected and RGB workers keep their legacy message protocol.
+    try {
+      worker.postMessage(typed ? {
+        ...payload, type: "detect", requestId: 1,
+        options: typed.cpuOnly ? { backend: "cpu", disableGpu: true } : {},
+      } : payload, [payload.data.buffer]);
+    } catch (error) {
+      cleanup();
+      reject(error);
+    }
   });
 }
 
@@ -116,7 +141,17 @@ export async function analyzeDetailed(
 
   let trackInfo: VideoTrackInfo | null = null;
   if (sourceBuffer) {
-    trackInfo = parseVideoContainer(sourceBuffer);
+    try {
+      trackInfo = parseVideoContainer(sourceBuffer);
+      // A rotated or edited container may not match the visible native timeline.
+      if (video && video.readyState >= 1 && (trackInfo.widthPx !== video.videoWidth ||
+          trackInfo.heightPx !== video.videoHeight || Math.abs(trackInfo.durationSec - video.duration) > 0.01)) {
+        trackInfo = null;
+      }
+    } catch (error) {
+      if (!video || video.readyState < 1) throw error;
+      // Fragmented MP4 and other browser-readable formats need no custom demux.
+    }
   }
 
   const canUseWebCodecs = Boolean(
@@ -156,6 +191,8 @@ export async function analyzeDetailed(
       : new Worker("/worker.mjs", { type: "module" }),
   );
 
+  let inference: AnalysisResult["inference"];
+  let detectorFailed = false;
   const rows: Box[] = [];
   const frames: AnalysisFrameRecord[] = [];
   let actualBackend: DecodeBackend = plannedBackend;
@@ -169,6 +206,8 @@ export async function analyzeDetailed(
     if (signal.aborted) {
       throw new MediaValidationError("CANCELLED", "Cancelled");
     }
+    const last = frames.at(-1);
+    if (last && last.timestamp.presentationTimeSec >= frame.timestamp.presentationTimeSec) return;
     progress(
       `${index ? "Processing" : "Loading detector"} · ${index} / ${total} · ${formatTimingLabel(frame.timestamp.timingSource)}`,
     );
@@ -182,7 +221,13 @@ export async function analyzeDetailed(
         color,
       },
       signal,
-    );
+      color || options.workerFactory ? undefined : {
+        cpuOnly: !!options.cpuOnly && !inference, progress, report: (info) => { inference = info; },
+      },
+    ).catch(error => {
+      detectorFailed = true;
+      throw error;
+    });
     if (signal.aborted) {
       throw new MediaValidationError("CANCELLED", "Cancelled");
     }
@@ -225,7 +270,7 @@ export async function analyzeDetailed(
         ) {
           throw err;
         }
-        if (!video) throw err;
+        if (!video || detectorFailed || signal.aborted) throw err;
         rows.length = 0;
         frames.length = 0;
       }
@@ -245,6 +290,8 @@ export async function analyzeDetailed(
     }
 
     return {
+      inference,
+      variableFrameRate: trackInfo?.isVariableFrameRate,
       rows,
       frames,
       timingSource: actualTimingSource,

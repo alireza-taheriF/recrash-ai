@@ -3,6 +3,7 @@ import type { RefObject } from "react";
 import { fmt } from "./format";
 
 export function AnalysisToolbar({
+  cpuOnly, onCpuOnly,
   fileRef,
   busy,
   mode,
@@ -22,6 +23,8 @@ export function AnalysisToolbar({
   onChangeHz,
   onRunOrCancel,
 }: {
+  cpuOnly: boolean;
+  onCpuOnly: (next: boolean) => void;
   fileRef: RefObject<HTMLInputElement | null>;
   busy: boolean;
   mode: "YOLOX" | "Color";
@@ -54,6 +57,7 @@ export function AnalysisToolbar({
           }}
         />
         <select
+          disabled={busy} aria-label="Detector"
           value={mode}
           onChange={(e) =>
             onChangeMode(e.target.value === "Color" ? "Color" : "YOLOX")
@@ -63,6 +67,7 @@ export function AnalysisToolbar({
           <option>Color</option>
         </select>
         <select
+          disabled={busy} aria-label="Analysis width"
           value={analysisWidth}
           onChange={(e) => onChangeWidth(+e.target.value)}
         >
@@ -82,17 +87,21 @@ export function AnalysisToolbar({
           <label key={label}>
             {label}{" "}
             <input
-              type="number"
+              type="number" disabled={busy} step="any"
               value={value}
               onChange={(e) => setter(+e.target.value)}
             />
           </label>
         ))}
+        {mode === "YOLOX" && (
+          <label><input disabled={busy} type="checkbox" checked={cpuOnly}
+            onChange={(e) => onCpuOnly(e.target.checked)} /> CPU only</label>
+        )}
         <button className="primary" onClick={onRunOrCancel}>
           {busy ? "Cancel" : "Run analysis"}
         </button>
       </div>
-      <p>
+      <p role="status">
         {mode === "YOLOX" && hz > 0 && 1 / hz > 0.6 && (
           <strong>
             Samples exceed the 0.6 s tracking window. Use at least 2 Hz to link

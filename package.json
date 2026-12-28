@@ -4,6 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "predev": "node scripts/prepare-gpu.mjs",
+    "prebuild": "node scripts/prepare-gpu.mjs",
     "test": "vitest run",
     "dev": "next dev --webpack",
     "build": "next build --webpack",

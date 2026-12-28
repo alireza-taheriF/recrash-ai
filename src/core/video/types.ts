@@ -122,6 +122,8 @@ export interface AnalysisFrameRecord {
 }
 
 export interface AnalysisResult {
+  inference?: { activeBackend: string; cacheState: string; integrityState: string; fallbackReason?: string };
+  variableFrameRate?: boolean;
   rows: Box[];
   frames: AnalysisFrameRecord[];
   timingSource: TimingSource;

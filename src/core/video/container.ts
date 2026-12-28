@@ -85,6 +85,9 @@ function iterateMp4Boxes(
         `Invalid MP4 box "${type}" size ${size} at byte ${pos}.`,
       );
     }
+    if (boxes.length >= 120_000) {
+      throw new MediaValidationError("SIZE_LIMIT_EXCEEDED", "Too many MP4 boxes.");
+    }
     boxes.push({
       type,
       start: pos,
@@ -274,6 +277,9 @@ function parseMp4(bytes: Uint8Array): VideoTrackInfo {
         );
       }
       const sampleCount = view.getUint32(pos, false);
+      if (sampleCount + dtsTicks.length > 120_000) {
+        throw new MediaValidationError("SIZE_LIMIT_EXCEEDED", "MP4 index exceeds 120,000 frames.");
+      }
       const sampleDelta = view.getUint32(pos + 4, false);
       pos += 8;
       for (let j = 0; j < sampleCount; j++) {
@@ -579,6 +585,7 @@ function iterateEbml(
         );
       }
     }
+    if (elements.length >= 120_000) throw new MediaValidationError("SIZE_LIMIT_EXCEEDED", "Too many EBML elements.");
     elements.push({ id: idInfo.value, dataStart, end: elemEnd });
     pos = elemEnd;
   }
@@ -718,6 +725,9 @@ function parseWebm(bytes: Uint8Array): VideoTrackInfo {
           const payloadOffset = headerPos + 3;
           const ptsSec =
             ((clusterTimestamp + relTime) * timestampScaleNs) / 1e9;
+          if (rawFrames.length >= 120_000) {
+            throw new MediaValidationError("SIZE_LIMIT_EXCEEDED", "WebM index exceeds 120,000 frames.");
+          }
           rawFrames.push({
             ptsSec: Math.max(0, ptsSec),
             isKeyFrame,
@@ -745,7 +755,7 @@ function parseWebm(bytes: Uint8Array): VideoTrackInfo {
       : rawFrames.length > 1
         ? (rawFrames[rawFrames.length - 1].ptsSec - rawFrames[0].ptsSec) /
           (rawFrames.length - 1)
-        : 1 / 30;
+        : 0;
 
   const frames: IndexedFrame[] = rawFrames.map((f, i) => {
     const next = rawFrames[i + 1];

@@ -506,9 +506,11 @@ async function loadVerifiedModel(options, emitProgress) {
   };
 }
 
-async function loadOrtRuntime() {
-  if (!ortModule) {
-    ortModule = await import("./ort.wasm.min.mjs");
+async function loadOrtRuntime(provider = activeProvider) {
+  if (!ortModule || provider !== activeProvider) {
+    ortModule = provider === "webgpu"
+      ? await import("./ort.webgpu.min.mjs")
+      : await import("./ort.wasm.min.mjs");
   }
   return ortModule;
 }
@@ -601,7 +603,6 @@ async function initializeInference(options = {}, emitProgress = () => {}) {
   });
 
   const initStart = nowMs();
-  const ort = await loadOrtRuntime();
   const preferCpuMode = requestedBackend === "cpu";
   const wasmNumThreads = preferCpuMode
     ? 1
@@ -609,8 +610,7 @@ async function initializeInference(options = {}, emitProgress = () => {}) {
       ? Math.min(4, capabilities.hardwareConcurrency)
       : 1;
 
-  ort.env.wasm.numThreads = wasmNumThreads;
-  ort.env.wasm.wasmPaths = new URL("./", import.meta.url).href;
+
 
   const providersToTry = [];
   let fallbackOccurred = false;
@@ -655,6 +655,9 @@ async function initializeInference(options = {}, emitProgress = () => {}) {
       if (forceProviderFailure.has(provider)) {
         throw new Error(`Forced ${provider} execution provider failure`);
       }
+      const ort = await loadOrtRuntime(provider);
+      ort.env.wasm.numThreads = wasmNumThreads;
+      ort.env.wasm.wasmPaths = new URL("./", import.meta.url).href;
       created = await ort.InferenceSession.create(modelLoad.bytes, {
         executionProviders: [provider],
       });
