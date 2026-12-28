@@ -26,6 +26,7 @@ const DEEP_ROUTES = [
   "documentation",
   "privacy",
   "demo",
+  "multicamera",
   "workspace",
   "workspace/0",
   "workspace/1",
@@ -284,13 +285,15 @@ await record("AT-21", "Guided 12-step demo flow with click and keyboard navigati
 // AT-18: Synthetic validation view, bias slider and errors CSV export
 await record("AT-18", "Synthetic validation view, bias response and errors CSV", async () => {
   await go("validation");
-  await page.getByText(/MAE .* RMSE/).waitFor({ timeout: 15000 });
+  const legacyValidation = page.locator("article").filter({ has: page.getByRole("heading", { name: "Position error · synthetic evaluation", exact: true }) });
+  await legacyValidation.getByText(/MAE .* RMSE/).waitFor({ timeout: 15000 });
+  assert(await page.getByRole("article", { name: "Synthetic validation dashboard" }).isVisible());
   const beforeText = await page.innerText("body");
   assert(beforeText.includes("matched of"), "Missing matched count on /validation");
   assert(beforeText.includes("missing"), "Missing missing-sample count on /validation");
   assert(beforeText.includes("excluded"), "Missing excluded-row count on /validation");
 
-  const slider = page.getByLabel("First reference horizontal offset in pixels");
+  const slider = legacyValidation.getByLabel("First reference horizontal offset in pixels");
   await slider.fill("15");
   await page.waitForTimeout(150);
   const afterText = await page.innerText("body");
@@ -321,16 +324,23 @@ await record("AT-11", "Initial media time synchronization (2.6s), SVG overlay an
   );
   const currentTime = await page.locator("video").evaluate((v) => v.currentTime);
   const overlayRects = await page.locator(".media svg rect").count();
+  await page.waitForFunction(() => {
+    const scene = document.querySelector(".scene");
+    const canvas = scene?.querySelector("canvas");
+    return (canvas && canvas.width > 0 && canvas.height > 0) ||
+      (scene?.querySelectorAll("svg polygon").length ?? 0) > 10;
+  }, null, { timeout: 15000 });
   const scenePolygons = await page.locator(".scene svg polygon").count();
+  const sceneCanvas = await page.locator(".scene canvas").count();
   assert(Math.abs(currentTime - 2.6) < 0.01, `Expected ~2.6s, got ${currentTime}`);
   assert(overlayRects >= 2, `Expected >=2 overlay rects, got ${overlayRects}`);
-  assert(scenePolygons > 10, `Expected 3D scene polygons, got ${scenePolygons}`);
+  assert(scenePolygons > 10 || sceneCanvas > 0, "Expected software polygons or a WebGL canvas");
 
   // Accessible timeline & rate controls
   assert(await page.getByLabel("Time").isVisible());
   assert(await page.getByLabel("Rate").isVisible());
   await page.screenshot({ path: path.join(OUT_DIR, "workspace.png") });
-  return { currentTime, overlayRects, scenePolygons };
+  return { currentTime, overlayRects, scenePolygons, sceneCanvas };
 });
 
 await record("AT-13/14", "Counterfactual braking simulation and original evidence preservation", async () => {
