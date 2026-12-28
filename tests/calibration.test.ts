@@ -56,3 +56,23 @@ it("rejects malformed, duplicate, near-collinear and horizon-straddling controls
     calibrate(corners.map(([x, y]) => [x, y, x / (y - 100), 1 / (y - 100)])),
   ).toBeNull();
 });
+it("exposes inlier mask, independent check-point recovery and extrapolation checks", () => {
+  const fitSet = [
+    ...pairs,
+    [40, 60, ...world(40, 60)],
+    [70, 140, ...world(70, 140)],
+    // Gross outlier
+    [50, 100, ...world(90, 180)],
+  ];
+  const checkSet = [
+    [25, 80, ...world(25, 80)],
+    [80, 40, ...world(80, 40)],
+  ];
+  const f = calibrate(fitSet, { checkPoints: checkSet, inlierThresholdPx: 2.0 })!;
+  expect(f.diagnostics.inlierMask).toEqual([true, true, true, true, true, true, false]);
+  expect(f.diagnostics.outlierCount).toBe(1);
+  expect(f.diagnostics.hasIndependentCheck).toBe(true);
+  expect(f.diagnostics.checkRmseM).toBeLessThan(1e-8);
+  expect(f.isExtrapolated(50, 100)).toBe(false);
+  expect(f.isExtrapolated(180, 240)).toBe(true);
+});

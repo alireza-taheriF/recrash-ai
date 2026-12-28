@@ -19,3 +19,21 @@ GitHub publication succeeded on main after the earlier repository creation failu
 - 11 delivered independent evaluation with missing and excluded counts. Eight focused tests pass. Fixed 10 Hz painted-target protocol only.
 - 00 connected modules, calibration diagnostics and low-rate warnings. npm test passed 27 cases in four files. Production build and both Chromium scripts passed in a disposable copy using port 3045. Color re-run returned 118 observations. Four YOLOX seeks on the synthetic clip returned zero. These results do not validate real-world tracking.
 - Worktree setup tested with assignments 01 and 02 in a temporary clone. Next independent assignments are 01, 02 and 10. No background agents are scheduled.
+
+## Architecture and session integration (00 from 3b6b1c5)
+
+- Extracted monolithic `src/App.tsx` lab shell into modular feature components under `src/app/lab/` (`NavigationHeader`, `HeroSection`, `DemoBar`, `AnalysisToolbar`, `ViewportSplit`, `CalibrationPanel`, `TracksPanel`, `UncertaintySimPanel`, `ProjectActionsBar`, `format`), preserving all routes, dark/light themes, and existing UI contracts.
+- Added Zod-validated versioned `AnalysisSession` schema (`schemaVersion: "2.0"`) in `src/types/session.ts` and Zustand store (`createLabStore`) in `src/app/session.ts` with source identity, calibration metadata, evidence provenance, structured edit history, and a single canonical clock (`time`, `duration`, `playing`, `rate`, `sampleHz`, `timeSource`).
+- Implemented atomic source switching with monotonic `sourceToken` gating to discard stale async precomputed/analysis callbacks across source changes, plus backward-compatible migration (`parseAndMigrateProject`) from legacy v1.0 IndexedDB projects into v2.0.
+- Added canonical observation selection (`selectCurrentObservations`, `selectTrackObservation`) and zero-`dt` derivative guards in `src/core/math.ts` so viewport overlays, 3D scene, telemetry inspector, JSON exports, and CSV exports resolve the same observation while keeping missing derivatives unavailable (`NaN`/`null`/empty CSV cell).
+- Verified with Node v24.1.0: `npm test` passed 34 tests across 5 files (including 7 new regression tests in `tests/agents/00/session.test.ts`), `npx tsc --noEmit` passed, `npm run build` succeeded, and all 12 Next.js routes returned HTTP 200 on `next start`. Browser automation (`tests/browser.mjs`, `tests/check.mjs`) was blocked in this sandbox by Chromium policy (`net::ERR_BLOCKED_BY_ADMINISTRATOR` on localhost) and must be re-run in an unrestricted browser environment.
+
+## Integration of the 16 agent deliveries
+
+All 16 numbered deliveries are present on the integration branch. Fourteen were merged from their GitHub commits. Agent 06 was applied from its original patch and 14 was imported from its source archive. The GitHub version of agent 08 (b6c3ced) is active. The alternative renderer (331e4e7) changes the same interfaces and is preserved in the delivery archive for separate review.
+
+The workspace now invokes detailed video decoding, trajectory measurements, counterfactual and uncertainty panels, the validation dashboard and the interactive methodology. The experimental multi-camera lab has a separate route. Tracking metrics were moved out of the inference module and remain accessible as an evaluation API. The WebCodecs attempt is limited to 32 MiB for local file buffering. Larger files use native decoding.
+
+228 Vitest tests passed across 40 files using Node 24, FFmpeg, Chromium and Python ONNX Runtime. The recorded command was PYTHONPATH=/tmp/recrash-python npm test -- --maxWorkers=3 --testTimeout=60000.
+
+The integrated branch still needs end-to-end scientific validation and production deployment. Some delivered controls remain standalone modules, including the advanced calibration and track editor panels, the replacement workspace shell, guided demo controller and versioned report and storage interfaces. Their existence and module tests do not establish that the main lab uses them. Benchmark outputs from deliveries need independent review before making accuracy claims.

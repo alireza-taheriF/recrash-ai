@@ -1,0 +1,1034 @@
+{
+  "schema_version": "2.0",
+  "dataset_id": "recrash-synth-v2-dev",
+  "split": "dev",
+  "rights_registry": "../rights/registry.json",
+  "truth_root_note": "Ground-truth manifests are stored separately under ../truth/<split>/ and must never be read by inference, calibration or tracking.",
+  "clips": [
+    {
+      "scenario_id": "01_intersection_tbone",
+      "split": "dev",
+      "seed": 1000,
+      "title": "Intersection Perpendicular Approach (T-Bone)",
+      "description": "Elevated corner CCTV overlooking a 4-way intersection; eastbound and northbound vehicles converge at a scripted stop.",
+      "file": "01_intersection_tbone.mp4",
+      "fps": 20,
+      "nominal_duration_s": 6.0,
+      "encoded_frame_count": 121,
+      "dropped_frame_count": 0,
+      "resolution_px": [
+        960,
+        540
+      ],
+      "analysis_raster_px": [
+        480,
+        270
+      ],
+      "degradation": {
+        "profile_name": "clean",
+        "crf": 23,
+        "x264_preset": "fast",
+        "blur_sigma_px": 0.0,
+        "noise_sigma": 0.0,
+        "resolution": [
+          960,
+          540
+        ],
+        "occlusion_enabled": true,
+        "extra_occluder_box_norm": null,
+        "brightness_scale": 1.0,
+        "darkness_gamma": 1.0,
+        "drop_frame_rate": 0.0,
+        "drop_frame_indices": [],
+        "shake_deg": 0.0,
+        "shake_px": 0.0
+      },
+      "calibration_refs": {
+        "native_px": [
+          [
+            944.200848,
+            309.19542,
+            8.0,
+            -8.0
+          ],
+          [
+            491.305011,
+            175.723784,
+            8.0,
+            8.0
+          ],
+          [
+            25.677471,
+            293.532581,
+            -8.0,
+            8.0
+          ],
+          [
+            172.808402,
+            409.940732,
+            -8.0,
+            0.0
+          ],
+          [
+            675.224725,
+            229.926237,
+            8.0,
+            0.0
+          ],
+          [
+            759.198188,
+            422.725071,
+            0.0,
+            -8.0
+          ],
+          [
+            297.953735,
+            224.643745,
+            0.0,
+            8.0
+          ]
+        ],
+        "analysis_480w_px": [
+          [
+            472.100424,
+            154.59771,
+            8.0,
+            -8.0
+          ],
+          [
+            245.652505,
+            87.861892,
+            8.0,
+            8.0
+          ],
+          [
+            12.838736,
+            146.766291,
+            -8.0,
+            8.0
+          ],
+          [
+            86.404201,
+            204.970366,
+            -8.0,
+            0.0
+          ],
+          [
+            337.612363,
+            114.963118,
+            8.0,
+            0.0
+          ],
+          [
+            379.599094,
+            211.362535,
+            0.0,
+            -8.0
+          ],
+          [
+            148.976868,
+            112.321873,
+            0.0,
+            8.0
+          ]
+        ]
+      },
+      "road_geometry": {
+        "layout": "four_way_intersection",
+        "lane_width_m": 3.2,
+        "lanes_per_direction": 2,
+        "road_half_width_m": 6.4,
+        "sidewalk_outer_m": 8.2,
+        "road_extent_m": 48.0,
+        "crosswalk_offset_m": 7.4,
+        "calibration_ground_points_m": [
+          [
+            -8.0,
+            -8.0
+          ],
+          [
+            8.0,
+            -8.0
+          ],
+          [
+            8.0,
+            8.0
+          ],
+          [
+            -8.0,
+            8.0
+          ],
+          [
+            -8.0,
+            0.0
+          ],
+          [
+            8.0,
+            0.0
+          ],
+          [
+            0.0,
+            -8.0
+          ],
+          [
+            0.0,
+            8.0
+          ]
+        ],
+        "occluders_3d": []
+      },
+      "raw_rgb_sha256": "f2894b8aaa0cd03315f8f12ee022dd8bed5370dfacb21186766ebae19f11e5e4",
+      "mp4_sha256": "1bd6bc673867f3f56d64b2fde283f8267cf384a0371b95fa1139b04e90e5a505",
+      "mp4_bytes": 114519,
+      "ffmpeg_version": "ffmpeg version 5.1.9-0+deb12u1 Copyright (c) 2000-2026 the FFmpeg developers",
+      "codec_determinism_note": "raw_rgb_sha256 is bit-exact across platforms; mp4_sha256 is bit-exact on identical FFmpeg/libx264 builds with threads=1:deterministic=1 and +bitexact."
+    },
+    {
+      "scenario_id": "02_rearend_stopped",
+      "split": "dev",
+      "seed": 1001,
+      "title": "Rear-End Approach to Stopped Lead Vehicle",
+      "description": "Multi-lane arterial CCTV; following vehicle approaches a stationary lead vehicle in the same lane.",
+      "file": "02_rearend_stopped.mp4",
+      "fps": 20,
+      "nominal_duration_s": 6.0,
+      "encoded_frame_count": 121,
+      "dropped_frame_count": 0,
+      "resolution_px": [
+        960,
+        540
+      ],
+      "analysis_raster_px": [
+        480,
+        270
+      ],
+      "degradation": {
+        "profile_name": "clean",
+        "crf": 23,
+        "x264_preset": "fast",
+        "blur_sigma_px": 0.0,
+        "noise_sigma": 0.0,
+        "resolution": [
+          960,
+          540
+        ],
+        "occlusion_enabled": true,
+        "extra_occluder_box_norm": null,
+        "brightness_scale": 1.0,
+        "darkness_gamma": 1.0,
+        "drop_frame_rate": 0.0,
+        "drop_frame_indices": [],
+        "shake_deg": 0.0,
+        "shake_px": 0.0
+      },
+      "calibration_refs": {
+        "native_px": [
+          [
+            622.18655,
+            155.300562,
+            10.0,
+            6.4
+          ],
+          [
+            22.155036,
+            453.586989,
+            -10.0,
+            0.0
+          ],
+          [
+            792.907186,
+            205.760576,
+            10.0,
+            0.0
+          ],
+          [
+            750.237627,
+            416.089172,
+            0.0,
+            -6.4
+          ],
+          [
+            350.216021,
+            220.081362,
+            0.0,
+            6.4
+          ]
+        ],
+        "analysis_480w_px": [
+          [
+            311.093275,
+            77.650281,
+            10.0,
+            6.4
+          ],
+          [
+            11.077518,
+            226.793495,
+            -10.0,
+            0.0
+          ],
+          [
+            396.453593,
+            102.880288,
+            10.0,
+            0.0
+          ],
+          [
+            375.118813,
+            208.044586,
+            0.0,
+            -6.4
+          ],
+          [
+            175.108011,
+            110.040681,
+            0.0,
+            6.4
+          ]
+        ]
+      },
+      "road_geometry": {
+        "layout": "straight_corridor",
+        "lane_width_m": 3.2,
+        "lanes_per_direction": 2,
+        "road_half_width_m": 6.4,
+        "sidewalk_outer_m": 8.2,
+        "road_extent_m": 52.0,
+        "crosswalk_offset_m": 12.0,
+        "calibration_ground_points_m": [
+          [
+            -10.0,
+            -6.4
+          ],
+          [
+            10.0,
+            -6.4
+          ],
+          [
+            10.0,
+            6.4
+          ],
+          [
+            -10.0,
+            6.4
+          ],
+          [
+            -10.0,
+            0.0
+          ],
+          [
+            10.0,
+            0.0
+          ],
+          [
+            0.0,
+            -6.4
+          ],
+          [
+            0.0,
+            6.4
+          ]
+        ],
+        "occluders_3d": []
+      },
+      "raw_rgb_sha256": "0310cea10810b02467ba1ea08062963dfcb8bdb7236683a19f8ce53e22881321",
+      "mp4_sha256": "6b82aebc193a3b4ac878bb9197a7fdbab768edf303a95c7e9bbe532e7164f686",
+      "mp4_bytes": 81012,
+      "ffmpeg_version": "ffmpeg version 5.1.9-0+deb12u1 Copyright (c) 2000-2026 the FFmpeg developers",
+      "codec_determinism_note": "raw_rgb_sha256 is bit-exact across platforms; mp4_sha256 is bit-exact on identical FFmpeg/libx264 builds with threads=1:deterministic=1 and +bitexact."
+    },
+    {
+      "scenario_id": "03_lane_change_sideswipe",
+      "split": "dev",
+      "seed": 1002,
+      "title": "Oblique Lane-Change Convergence (Sideswipe)",
+      "description": "Corridor CCTV; vehicle 1 drifts laterally across a lane boundary into vehicle 2's adjacent lane.",
+      "file": "03_lane_change_sideswipe.mp4",
+      "fps": 20,
+      "nominal_duration_s": 6.0,
+      "encoded_frame_count": 121,
+      "dropped_frame_count": 0,
+      "resolution_px": [
+        960,
+        540
+      ],
+      "analysis_raster_px": [
+        480,
+        270
+      ],
+      "degradation": {
+        "profile_name": "clean",
+        "crf": 23,
+        "x264_preset": "fast",
+        "blur_sigma_px": 0.0,
+        "noise_sigma": 0.0,
+        "resolution": [
+          960,
+          540
+        ],
+        "occlusion_enabled": true,
+        "extra_occluder_box_norm": null,
+        "brightness_scale": 1.0,
+        "darkness_gamma": 1.0,
+        "drop_frame_rate": 0.0,
+        "drop_frame_indices": [],
+        "shake_deg": 0.0,
+        "shake_px": 0.0
+      },
+      "calibration_refs": {
+        "native_px": [
+          [
+            710.303871,
+            154.682888,
+            10.0,
+            6.4
+          ],
+          [
+            91.156595,
+            284.808086,
+            -10.0,
+            6.4
+          ],
+          [
+            177.967078,
+            401.53946,
+            -10.0,
+            0.0
+          ],
+          [
+            874.793479,
+            206.021179,
+            10.0,
+            0.0
+          ],
+          [
+            830.784611,
+            397.071437,
+            0.0,
+            -6.4
+          ],
+          [
+            457.300916,
+            207.856116,
+            0.0,
+            6.4
+          ]
+        ],
+        "analysis_480w_px": [
+          [
+            355.151935,
+            77.341444,
+            10.0,
+            6.4
+          ],
+          [
+            45.578297,
+            142.404043,
+            -10.0,
+            6.4
+          ],
+          [
+            88.983539,
+            200.76973,
+            -10.0,
+            0.0
+          ],
+          [
+            437.39674,
+            103.01059,
+            10.0,
+            0.0
+          ],
+          [
+            415.392305,
+            198.535719,
+            0.0,
+            -6.4
+          ],
+          [
+            228.650458,
+            103.928058,
+            0.0,
+            6.4
+          ]
+        ]
+      },
+      "road_geometry": {
+        "layout": "straight_corridor",
+        "lane_width_m": 3.2,
+        "lanes_per_direction": 2,
+        "road_half_width_m": 6.4,
+        "sidewalk_outer_m": 8.2,
+        "road_extent_m": 52.0,
+        "crosswalk_offset_m": 12.0,
+        "calibration_ground_points_m": [
+          [
+            -10.0,
+            -6.4
+          ],
+          [
+            10.0,
+            -6.4
+          ],
+          [
+            10.0,
+            6.4
+          ],
+          [
+            -10.0,
+            6.4
+          ],
+          [
+            -10.0,
+            0.0
+          ],
+          [
+            10.0,
+            0.0
+          ],
+          [
+            0.0,
+            -6.4
+          ],
+          [
+            0.0,
+            6.4
+          ]
+        ],
+        "occluders_3d": []
+      },
+      "raw_rgb_sha256": "ac4aa2c62d48e432a2fc555293cfdd43a11453fe07cb75d97c28c0efa5d5610f",
+      "mp4_sha256": "f726fc527c126114e4b334243b60e22d8b27c5559d109d4fa94ac3b2299cb99a",
+      "mp4_bytes": 125431,
+      "ffmpeg_version": "ffmpeg version 5.1.9-0+deb12u1 Copyright (c) 2000-2026 the FFmpeg developers",
+      "codec_determinism_note": "raw_rgb_sha256 is bit-exact across platforms; mp4_sha256 is bit-exact on identical FFmpeg/libx264 builds with threads=1:deterministic=1 and +bitexact."
+    },
+    {
+      "scenario_id": "04_emergency_braking_near_miss",
+      "split": "dev",
+      "seed": 1003,
+      "title": "Constant-Deceleration Emergency Braking (Near-Miss)",
+      "description": "Straight arterial CCTV; vehicle 1 brakes under constant deceleration and stops short of vehicle 2 with no contact.",
+      "file": "04_emergency_braking_near_miss.mp4",
+      "fps": 20,
+      "nominal_duration_s": 6.0,
+      "encoded_frame_count": 121,
+      "dropped_frame_count": 0,
+      "resolution_px": [
+        960,
+        540
+      ],
+      "analysis_raster_px": [
+        480,
+        270
+      ],
+      "degradation": {
+        "profile_name": "clean",
+        "crf": 23,
+        "x264_preset": "fast",
+        "blur_sigma_px": 0.0,
+        "noise_sigma": 0.0,
+        "resolution": [
+          960,
+          540
+        ],
+        "occlusion_enabled": true,
+        "extra_occluder_box_norm": null,
+        "brightness_scale": 1.0,
+        "darkness_gamma": 1.0,
+        "drop_frame_rate": 0.0,
+        "drop_frame_indices": [],
+        "shake_deg": 0.0,
+        "shake_px": 0.0
+      },
+      "calibration_refs": {
+        "native_px": [
+          [
+            650.752208,
+            148.083404,
+            10.0,
+            6.4
+          ],
+          [
+            18.729674,
+            301.743974,
+            -10.0,
+            6.4
+          ],
+          [
+            125.890739,
+            422.12248,
+            -10.0,
+            0.0
+          ],
+          [
+            817.362236,
+            195.591329,
+            10.0,
+            0.0
+          ],
+          [
+            795.043256,
+            388.553368,
+            0.0,
+            -6.4
+          ],
+          [
+            400.249081,
+            208.987013,
+            0.0,
+            6.4
+          ]
+        ],
+        "analysis_480w_px": [
+          [
+            325.376104,
+            74.041702,
+            10.0,
+            6.4
+          ],
+          [
+            9.364837,
+            150.871987,
+            -10.0,
+            6.4
+          ],
+          [
+            62.945369,
+            211.06124,
+            -10.0,
+            0.0
+          ],
+          [
+            408.681118,
+            97.795665,
+            10.0,
+            0.0
+          ],
+          [
+            397.521628,
+            194.276684,
+            0.0,
+            -6.4
+          ],
+          [
+            200.12454,
+            104.493507,
+            0.0,
+            6.4
+          ]
+        ]
+      },
+      "road_geometry": {
+        "layout": "straight_corridor",
+        "lane_width_m": 3.2,
+        "lanes_per_direction": 2,
+        "road_half_width_m": 6.4,
+        "sidewalk_outer_m": 8.2,
+        "road_extent_m": 52.0,
+        "crosswalk_offset_m": 12.0,
+        "calibration_ground_points_m": [
+          [
+            -10.0,
+            -6.4
+          ],
+          [
+            10.0,
+            -6.4
+          ],
+          [
+            10.0,
+            6.4
+          ],
+          [
+            -10.0,
+            6.4
+          ],
+          [
+            -10.0,
+            0.0
+          ],
+          [
+            10.0,
+            0.0
+          ],
+          [
+            0.0,
+            -6.4
+          ],
+          [
+            0.0,
+            6.4
+          ]
+        ],
+        "occluders_3d": []
+      },
+      "raw_rgb_sha256": "b8d1f47df41e3a5c47b3b158fb7af42cbfcd188040d6aedd5b7d3fad897df509",
+      "mp4_sha256": "31d4dafe66e5bfa4e2dafecfa4adc28f539f27f40d3b01c0611ebea9b6459607",
+      "mp4_bytes": 89190,
+      "ffmpeg_version": "ffmpeg version 5.1.9-0+deb12u1 Copyright (c) 2000-2026 the FFmpeg developers",
+      "codec_determinism_note": "raw_rgb_sha256 is bit-exact across platforms; mp4_sha256 is bit-exact on identical FFmpeg/libx264 builds with threads=1:deterministic=1 and +bitexact."
+    },
+    {
+      "scenario_id": "05_occluded_crosswalk_approach",
+      "split": "dev",
+      "seed": 1004,
+      "title": "Occluded Intersection Approach (Roadside Tree & Pillar)",
+      "description": "Elevated CCTV with 3D foreground roadside tree and gantry pillar temporarily occluding the eastbound vehicle.",
+      "file": "05_occluded_crosswalk_approach.mp4",
+      "fps": 20,
+      "nominal_duration_s": 6.0,
+      "encoded_frame_count": 121,
+      "dropped_frame_count": 0,
+      "resolution_px": [
+        960,
+        540
+      ],
+      "analysis_raster_px": [
+        480,
+        270
+      ],
+      "degradation": {
+        "profile_name": "clean",
+        "crf": 23,
+        "x264_preset": "fast",
+        "blur_sigma_px": 0.0,
+        "noise_sigma": 0.0,
+        "resolution": [
+          960,
+          540
+        ],
+        "occlusion_enabled": true,
+        "extra_occluder_box_norm": null,
+        "brightness_scale": 1.0,
+        "darkness_gamma": 1.0,
+        "drop_frame_rate": 0.0,
+        "drop_frame_indices": [],
+        "shake_deg": 0.0,
+        "shake_px": 0.0
+      },
+      "calibration_refs": {
+        "native_px": [
+          [
+            513.01575,
+            165.002316,
+            8.0,
+            8.0
+          ],
+          [
+            49.306286,
+            277.048385,
+            -8.0,
+            8.0
+          ],
+          [
+            193.515832,
+            392.198625,
+            -8.0,
+            0.0
+          ],
+          [
+            697.899671,
+            219.716413,
+            8.0,
+            0.0
+          ],
+          [
+            781.507988,
+            411.364833,
+            0.0,
+            -8.0
+          ],
+          [
+            319.359874,
+            211.795365,
+            0.0,
+            8.0
+          ]
+        ],
+        "analysis_480w_px": [
+          [
+            256.507875,
+            82.501158,
+            8.0,
+            8.0
+          ],
+          [
+            24.653143,
+            138.524193,
+            -8.0,
+            8.0
+          ],
+          [
+            96.757916,
+            196.099313,
+            -8.0,
+            0.0
+          ],
+          [
+            348.949836,
+            109.858206,
+            8.0,
+            0.0
+          ],
+          [
+            390.753994,
+            205.682416,
+            0.0,
+            -8.0
+          ],
+          [
+            159.679937,
+            105.897683,
+            0.0,
+            8.0
+          ]
+        ]
+      },
+      "road_geometry": {
+        "layout": "four_way_intersection",
+        "lane_width_m": 3.2,
+        "lanes_per_direction": 2,
+        "road_half_width_m": 6.4,
+        "sidewalk_outer_m": 8.2,
+        "road_extent_m": 48.0,
+        "crosswalk_offset_m": 7.4,
+        "calibration_ground_points_m": [
+          [
+            -8.0,
+            -8.0
+          ],
+          [
+            8.0,
+            -8.0
+          ],
+          [
+            8.0,
+            8.0
+          ],
+          [
+            -8.0,
+            8.0
+          ],
+          [
+            -8.0,
+            0.0
+          ],
+          [
+            8.0,
+            0.0
+          ],
+          [
+            0.0,
+            -8.0
+          ],
+          [
+            0.0,
+            8.0
+          ]
+        ],
+        "occluders_3d": [
+          {
+            "kind": "tree",
+            "x_m": -7.8,
+            "y_m": -7.0,
+            "z_base_m": 0.0,
+            "height_m": 6.4,
+            "radius_m": 2.4
+          },
+          {
+            "kind": "gantry_pillar",
+            "x_m": -2.6,
+            "y_m": -7.4,
+            "z_base_m": 0.0,
+            "height_m": 5.4,
+            "radius_m": 0.22
+          }
+        ]
+      },
+      "raw_rgb_sha256": "23a046e710a171897e2711cd2a9bf6f533ad0a53c4d44c22acb7759e50bc55f2",
+      "mp4_sha256": "469cd0c10e3da8312c2b981ffeb8dbd3b5ca03ea1043736931c6f99ea94a429e",
+      "mp4_bytes": 95425,
+      "ffmpeg_version": "ffmpeg version 5.1.9-0+deb12u1 Copyright (c) 2000-2026 the FFmpeg developers",
+      "codec_determinism_note": "raw_rgb_sha256 is bit-exact across platforms; mp4_sha256 is bit-exact on identical FFmpeg/libx264 builds with threads=1:deterministic=1 and +bitexact."
+    },
+    {
+      "scenario_id": "06_low_light_night_intersection",
+      "split": "dev",
+      "seed": 1005,
+      "title": "Low-Light Dusk/Night Intersection",
+      "description": "Reduced-luminance CCTV intersection with headlight beams, elevated sensor noise and oblique perspective.",
+      "file": "06_low_light_night_intersection.mp4",
+      "fps": 20,
+      "nominal_duration_s": 6.0,
+      "encoded_frame_count": 121,
+      "dropped_frame_count": 0,
+      "resolution_px": [
+        960,
+        540
+      ],
+      "analysis_raster_px": [
+        480,
+        270
+      ],
+      "degradation": {
+        "profile_name": "low_light_noisy",
+        "crf": 26,
+        "x264_preset": "fast",
+        "blur_sigma_px": 0.4,
+        "noise_sigma": 6.0,
+        "resolution": [
+          960,
+          540
+        ],
+        "occlusion_enabled": true,
+        "extra_occluder_box_norm": null,
+        "brightness_scale": 0.46,
+        "darkness_gamma": 1.18,
+        "drop_frame_rate": 0.0,
+        "drop_frame_indices": [],
+        "shake_deg": 0.0,
+        "shake_px": 0.0
+      },
+      "calibration_refs": {
+        "native_px": [
+          [
+            945.723933,
+            303.219349,
+            8.0,
+            -8.0
+          ],
+          [
+            492.05119,
+            170.653459,
+            8.0,
+            8.0
+          ],
+          [
+            25.878457,
+            287.402153,
+            -8.0,
+            8.0
+          ],
+          [
+            173.060505,
+            402.947951,
+            -8.0,
+            0.0
+          ],
+          [
+            676.232045,
+            224.472207,
+            8.0,
+            0.0
+          ],
+          [
+            760.361611,
+            415.861641,
+            0.0,
+            -8.0
+          ],
+          [
+            298.45188,
+            219.138634,
+            0.0,
+            8.0
+          ]
+        ],
+        "analysis_480w_px": [
+          [
+            472.861967,
+            151.609674,
+            8.0,
+            -8.0
+          ],
+          [
+            246.025595,
+            85.32673,
+            8.0,
+            8.0
+          ],
+          [
+            12.939229,
+            143.701077,
+            -8.0,
+            8.0
+          ],
+          [
+            86.530253,
+            201.473975,
+            -8.0,
+            0.0
+          ],
+          [
+            338.116023,
+            112.236104,
+            8.0,
+            0.0
+          ],
+          [
+            380.180806,
+            207.930821,
+            0.0,
+            -8.0
+          ],
+          [
+            149.22594,
+            109.569317,
+            0.0,
+            8.0
+          ]
+        ]
+      },
+      "road_geometry": {
+        "layout": "four_way_intersection",
+        "lane_width_m": 3.2,
+        "lanes_per_direction": 2,
+        "road_half_width_m": 6.4,
+        "sidewalk_outer_m": 8.2,
+        "road_extent_m": 48.0,
+        "crosswalk_offset_m": 7.4,
+        "calibration_ground_points_m": [
+          [
+            -8.0,
+            -8.0
+          ],
+          [
+            8.0,
+            -8.0
+          ],
+          [
+            8.0,
+            8.0
+          ],
+          [
+            -8.0,
+            8.0
+          ],
+          [
+            -8.0,
+            0.0
+          ],
+          [
+            8.0,
+            0.0
+          ],
+          [
+            0.0,
+            -8.0
+          ],
+          [
+            0.0,
+            8.0
+          ]
+        ],
+        "occluders_3d": []
+      },
+      "raw_rgb_sha256": "9d4f9e4a64a2fc41dcbf9375fe61b946e5ac40b82f424d3e2c8024486d992b9b",
+      "mp4_sha256": "2d9925eff87128fca688828848d18c5590455891559da763f1ddead1566e3aeb",
+      "mp4_bytes": 99878,
+      "ffmpeg_version": "ffmpeg version 5.1.9-0+deb12u1 Copyright (c) 2000-2026 the FFmpeg developers",
+      "codec_determinism_note": "raw_rgb_sha256 is bit-exact across platforms; mp4_sha256 is bit-exact on identical FFmpeg/libx264 builds with threads=1:deterministic=1 and +bitexact."
+    }
+  ]
+}
