@@ -709,7 +709,9 @@ export function createLabStore(initialClipIndex: number, initialName: string) {
         hz: s.evidence.actualHz,
         start: 0,
         end: Math.min(s.clock.duration, 60),
-        mode: s.evidence.engine === "Color" ? "Color" : "YOLOX",
+        mode: s.evidence.engine === "Color" || s.evidence.engine === "Precomputed color"
+          ? "Color"
+          : "YOLOX",
       });
       return nextToken;
     },
