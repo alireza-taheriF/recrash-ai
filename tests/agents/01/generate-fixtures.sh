@@ -38,3 +38,5 @@ EOF
 
 ffmpeg -y -v error -f concat -safe 0 -i "$TMPDIR/vfr.txt" -vsync vfr -pix_fmt yuv420p -c:v libx264 -movflags +faststart "$OUT_DIR/vfr.mp4"
 ffmpeg -y -v error -f lavfi -i "testsrc=duration=1.0:size=160x90:rate=10" -c:v libvpx-vp9 -b:v 120k "$OUT_DIR/sample.webm"
+# Valid QuickTime ProRes file, unsupported in the Chromium acceptance suite.
+ffmpeg -y -v error -f lavfi -i "color=c=blue:s=160x90:d=0.25" -c:v prores_ks -threads 1 "$OUT_DIR/prores.mov"

@@ -161,6 +161,8 @@ describe("01 · Container parsing (VFR MP4, CFR MP4, WebM, malformed)", () => {
     expect(info.codec).toMatch(/^avc1\.[0-9A-F]{6}$/);
     expect(info.codecDescription).not.toBeNull();
     expect(info.frameCount).toBe(11);
+    // mdhd 14848 ticks at 12800 Hz and elst 1160 ms. ffprobe ends at the final PTS, 1.12 s.
+    expect(info.durationSec).toBeCloseTo(14848 / 12800, 3);
     expect(info.isVariableFrameRate).toBe(true);
     expect(info.timingSource).toBe("webcodecs");
     expect(info.isApproximate).toBe(false);

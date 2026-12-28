@@ -441,7 +441,7 @@ function parseMp4(bytes: Uint8Array): VideoTrackInfo {
     const computedDuration = last.presentationTimeSec + last.durationSec;
     const durationSec =
       mdhdDuration > 0
-        ? Math.max(computedDuration, mdhdDuration / timescale)
+        ? Math.max(last.presentationTimeSec, mdhdDuration / timescale)
         : computedDuration;
 
     const stats = computeFrameRateStats(frames);
