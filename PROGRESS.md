@@ -47,3 +47,9 @@ The remaining group exposed a restore bug. The saved precomputed synthetic sessi
 The full Vitest suite passed 229 cases across 40 files after bounding the independent Python ONNX reference to one thread. The session suite subsequently passed all eight cases, including the added restore regression. The synthetic dataset pytest suite passed seven cases. The dual-camera synthetic benchmark ran successfully. No real-world accuracy or production deployment claim follows from these checks.
 
 The integration commit is available through draft PR #3. Review the unconnected controls noted above and any scientific acceptance criteria beyond these checks before promoting the branch to main.
+
+## PR #4 acceptance
+
+- [x] Run the full browser matrix on the PR head. 17/17 groups passed.
+- [x] Merge PR #4 and rerun production build, browser matrix and Vitest on main at `4d7a330`.
+- [x] Record each of the 30 original acceptance criteria with its scoped result, commit, test environment and evidence. See [the report](docs/qa/4d7a330/README.md).

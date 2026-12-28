@@ -1,0 +1,307 @@
+{
+  "timestamp": "2026-12-28T11:21:15.717Z",
+  "commit": "4d7a330",
+  "baseUrl": "http://127.0.0.1:3052",
+  "environment": {
+    "node": "v24.22.3",
+    "chromium": "156.0.8078.79",
+    "platform": "linux 6.18.64 (x64)",
+    "cpus": 3,
+    "cpuModel": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "totalMemGb": 9.73
+  },
+  "summary": {
+    "total": 17,
+    "passed": 17,
+    "failed": 0
+  },
+  "results": [
+    {
+      "id": "AT-22",
+      "name": "Deep links and all application routes",
+      "status": "PASS",
+      "durationMs": 33370,
+      "detail": {
+        "checkedRoutes": 17,
+        "statuses": {
+          "/": 200,
+          "/examples": 200,
+          "/validation": 200,
+          "/methodology": 200,
+          "/research": 200,
+          "/about": 200,
+          "/documentation": 200,
+          "/privacy": 200,
+          "/demo": 200,
+          "/multicamera": 200,
+          "/workspace": 200,
+          "/workspace/0": 200,
+          "/workspace/1": 200,
+          "/workspace/2": 200,
+          "/workspace/3": 200,
+          "/workspace/4": 200,
+          "/workspace/5": 200
+        }
+      }
+    },
+    {
+      "id": "AT-26",
+      "name": "Worker, WASM MIME, model SHA-256 and HTTP headers",
+      "status": "PASS",
+      "durationMs": 2931,
+      "detail": {
+        "origin": "http://127.0.0.1:3052",
+        "isLocal": true,
+        "wasmMime": "application/wasm",
+        "modelBytes": 3659407,
+        "modelSha256": "c789161ed43c8269fcd4e67c67eeeb4e80c622da2eb296a20bc6007bd18a0b7d",
+        "securityHeaders": {
+          "x-content-type-options": null,
+          "referrer-policy": null,
+          "content-security-policy": null
+        }
+      }
+    },
+    {
+      "id": "AT-27",
+      "name": "Responsive viewports (390..1920px), theme toggle and keyboard access",
+      "status": "PASS",
+      "durationMs": 20183,
+      "detail": {
+        "viewportChecks": [
+          {
+            "width": 390,
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "screenshot": "view390.png"
+          },
+          {
+            "width": 768,
+            "scrollWidth": 768,
+            "innerWidth": 768,
+            "screenshot": "view768.png"
+          },
+          {
+            "width": 1280,
+            "scrollWidth": 1280,
+            "innerWidth": 1280,
+            "screenshot": "view1280.png"
+          },
+          {
+            "width": 1440,
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "screenshot": "view1440.png"
+          },
+          {
+            "width": 1920,
+            "scrollWidth": 1920,
+            "innerWidth": 1920,
+            "screenshot": "view1920.png"
+          }
+        ],
+        "focusedTags": [
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      }
+    },
+    {
+      "id": "AT-29",
+      "name": "All six synthetic clips decode metadata on /examples",
+      "status": "PASS",
+      "durationMs": 1385,
+      "detail": {
+        "clips": [
+          {
+            "index": 0,
+            "duration": 6.05,
+            "width": 960,
+            "height": 540
+          },
+          {
+            "index": 1,
+            "duration": 6.05,
+            "width": 960,
+            "height": 540
+          },
+          {
+            "index": 2,
+            "duration": 6.05,
+            "width": 960,
+            "height": 540
+          },
+          {
+            "index": 3,
+            "duration": 6.05,
+            "width": 960,
+            "height": 540
+          },
+          {
+            "index": 4,
+            "duration": 6.05,
+            "width": 960,
+            "height": 540
+          },
+          {
+            "index": 5,
+            "duration": 6.05,
+            "width": 960,
+            "height": 540
+          }
+        ]
+      }
+    },
+    {
+      "id": "AT-21",
+      "name": "Guided 12-step demo flow with click and keyboard navigation",
+      "status": "PASS",
+      "durationMs": 30207,
+      "detail": {
+        "stepsVerified": 12,
+        "keyboardArrowsVerified": true
+      }
+    },
+    {
+      "id": "AT-18",
+      "name": "Synthetic validation view, bias response and errors CSV",
+      "status": "PASS",
+      "durationMs": 9688,
+      "detail": {
+        "errorRows": 118
+      }
+    },
+    {
+      "id": "AT-11",
+      "name": "Initial media time synchronization (2.6s), SVG overlay and 3D scene",
+      "status": "PASS",
+      "durationMs": 9533,
+      "detail": {
+        "currentTime": 2.6,
+        "overlayRects": 4,
+        "scenePolygons": 0,
+        "sceneCanvas": 1
+      }
+    },
+    {
+      "id": "AT-13/14",
+      "name": "Counterfactual braking simulation and original evidence preservation",
+      "status": "PASS",
+      "durationMs": 9263,
+      "detail": {
+        "trackCountPreserved": "V-1 (57)"
+      }
+    },
+    {
+      "id": "AT-19",
+      "name": "Local IndexedDB project save, restore and delete round-trip",
+      "status": "PASS",
+      "durationMs": 8690,
+      "detail": {
+        "roundTrip": "saved -> mutated -> restored -> deleted -> empty"
+      }
+    },
+    {
+      "id": "AT-30",
+      "name": "Live browser Re-run Analysis From Video on intersection clip",
+      "status": "PASS",
+      "durationMs": 31625,
+      "detail": {
+        "detections": 118
+      }
+    },
+    {
+      "id": "AT-20",
+      "name": "JSON, CSV and PDF exports download and content integrity",
+      "status": "PASS",
+      "durationMs": 5002,
+      "detail": {
+        "jsonRows": 118,
+        "csvRows": 118,
+        "pdfBytes": 740051
+      }
+    },
+    {
+      "id": "AT-23",
+      "name": "Analysis cancellation aborts worker cleanly",
+      "status": "PASS",
+      "durationMs": 16862,
+      "detail": {
+        "status": "Cancelled"
+      }
+    },
+    {
+      "id": "AT-02",
+      "name": "Malformed media file rejected with decode error",
+      "status": "PASS",
+      "durationMs": 1370,
+      "detail": {
+        "errorShown": "Cannot decode"
+      }
+    },
+    {
+      "id": "AT-01/08",
+      "name": "Native H.264 MP4 and VP9 WebM local decode with pixel-space fallback",
+      "status": "PASS",
+      "durationMs": 2058,
+      "detail": {
+        "mp4Meta": {
+          "duration": 6.05,
+          "width": 960,
+          "height": 540
+        },
+        "webmMeta": {
+          "duration": 1,
+          "width": 480,
+          "height": 270
+        }
+      }
+    },
+    {
+      "id": "AT-05",
+      "name": "Manual track observation addition and replacement",
+      "status": "PASS",
+      "durationMs": 1279,
+      "detail": {
+        "manualTrack": "V-3 (1)",
+        "invalidRejected": true
+      }
+    },
+    {
+      "id": "AT-03",
+      "name": "Actual CPU YOLOX-Nano ONNX worker inference on local video",
+      "status": "PASS",
+      "durationMs": 11906,
+      "detail": {
+        "yoloxDetections": 0,
+        "workerAssetsSeen": [
+          "/nano.onnx",
+          "/ort-wasm-simd-threaded.wasm",
+          "/worker.mjs"
+        ]
+      }
+    },
+    {
+      "id": "AT-24/25",
+      "name": "Zero third-party egress, privacy page and memory retention check",
+      "status": "PASS",
+      "durationMs": 4131,
+      "detail": {
+        "heapSamplesMb": [
+          27.93,
+          27.99,
+          27.94,
+          27.72
+        ],
+        "heapDeltaMb": -0.21,
+        "networkViolations": 0,
+        "pageErrors": 0,
+        "consoleErrors": 0
+      }
+    }
+  ]
+}

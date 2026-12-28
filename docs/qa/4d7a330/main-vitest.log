@@ -1,0 +1,25 @@
+
+> recrash-ai@1.0.0 test
+> vitest run --maxWorkers=2 --testTimeout=60000
+
+
+ RUN  v5.1.2 /workspace/recrash-main-acceptance
+
+11:21:18 AM [vite] (ssr) Failed to load source map for /workspace/recrash-main-acceptance/public/ort.wasm.min.mjs.
+Error: An error occurred while trying to read the map file at ort.wasm.min.mjs.map
+Error: ENOENT: no such file or directory, open '/workspace/recrash-main-acceptance/public/ort.wasm.min.mjs.map'
+    at Object.readFileSync (node:fs:483:20)
+    at file:///workspace/recrash-ai/node_modules/vite/dist/node/chunks/node.js:24865:15
+    at readFromFileMap (file:///workspace/recrash-ai/node_modules/vite/dist/node/chunks/node.js:6558:13)
+    at exports.fromMapFileComment (file:///workspace/recrash-ai/node_modules/vite/dist/node/chunks/node.js:6653:12)
+    at exports.fromMapFileSource (file:///workspace/recrash-ai/node_modules/vite/dist/node/chunks/node.js:6664:22)
+    at extractSourcemapFromFile (file:///workspace/recrash-ai/node_modules/vite/dist/node/chunks/node.js:24851:103)
+    at loadAndTransform (file:///workspace/recrash-ai/node_modules/vite/dist/node/chunks/node.js:25000:22)
+
+ Test Files  40 passed (40)
+      Tests  230 passed (230)
+   Start at  11:21:16
+   Duration  30.85s (tests 70%, import 16%, transform 13%, worker 1%)
+
+    Isolate  40 workers spawned · ~331ms startup each (spawn + environment, per file)
+             at least ~6.28s faster with isolate: false — reuses workers across files instead of one per file

@@ -1,5 +1,7 @@
 # Acceptance test matrix (01–30)
 
+Latest integration verification is in the [30-requirement acceptance report](docs/qa/4d7a330/README.md). The matrix below is the historical Agent 15 baseline.
+
 Independent QA evidence recorded against base commit `3b6b1c5` (verified on branch `agent/15-3b6b1c5`).
 
 ## Environment and commands
