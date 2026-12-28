@@ -1,0 +1,40 @@
+{
+  "protocolVersion": "1.0.0",
+  "realWorldClaim": false,
+  "developmentScenes": [
+    { "id": 0, "name": "Intersection collision", "video": "public/0.mp4", "truth": "public/truth0.json" },
+    { "id": 1, "name": "Rear-end collision", "video": "public/1.mp4", "truth": "public/truth1.json" },
+    { "id": 2, "name": "Lane-change sideswipe", "video": "public/2.mp4", "truth": "public/truth2.json" },
+    { "id": 3, "name": "Emergency braking", "video": "public/3.mp4", "truth": "public/truth3.json" },
+    { "id": 4, "name": "Occluded intersection", "video": "public/4.mp4", "truth": "public/truth4.json" },
+    { "id": 5, "name": "Low-light collision", "video": "public/5.mp4", "truth": "public/truth5.json" }
+  ],
+  "heldOutSeeds": [
+    { "seed": 101, "name": "Held-out oblique crossing" },
+    { "seed": 102, "name": "Held-out decelerating merge" },
+    { "seed": 103, "name": "Held-out dim occluded pass" }
+  ],
+  "defaultEvaluation": {
+    "samplingHz": 10,
+    "timeToleranceS": 0.0001,
+    "iouThreshold": 0.5,
+    "smooth": true,
+    "gapMultiplier": 1.6,
+    "biasPx": 0,
+    "mcNoisePx": 1.5,
+    "mcSeed": 13,
+    "mcSamples": 120,
+    "analysisWidth": 480,
+    "analysisHeight": 270
+  },
+  "experiments": {
+    "A_filtering": { "smoothValues": [true, false], "sceneId": 3 },
+    "B_point_count": { "pointCounts": [4, 6, 8, 12], "jitterPx": 1.5, "seed": 42, "sceneId": 0 },
+    "C_resolution": { "widths": [320, 480, 640, 960], "sceneId": 0 },
+    "D_occlusion": { "dropoutRates": [0, 0.1, 0.25, 0.4], "seed": 77, "sceneId": 0, "compareSceneId": 4 },
+    "E_sampling_rate": { "hzValues": [5, 10, 20], "sceneId": 0 },
+    "F_noise": { "noisePxValues": [0, 0.5, 1.0, 2.0, 4.0], "seed": 99, "sceneId": 0 },
+    "G_manual_labels": { "manualClickNoisePx": 0.5, "seed": 55, "sceneId": 4 },
+    "H_calibration_bias": { "biasPxValues": [-20, -10, -5, 0, 5, 10, 20], "sceneId": 0 }
+  }
+}

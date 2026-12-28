@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "1.0.0",
+  "modelId": "yolox-nano-0.1.1rc0",
+  "version": "0.1.1rc0",
+  "path": "/nano.onnx",
+  "sha256": "c789161ed43c8269fcd4e67c67eeeb4e80c622da2eb296a20bc6007bd18a0b7d",
+  "byteLength": 3659407,
+  "license": "Apache-2.0",
+  "licensePath": "/LICENSE-YOLOX",
+  "upstreamUrl": "https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_nano.onnx",
+  "runtime": {
+    "name": "onnxruntime-web",
+    "version": "1.31.1",
+    "license": "MIT",
+    "licensePath": "/LICENSE-ORT",
+    "wasmEntry": "/ort.wasm.min.mjs",
+    "wasmBinary": "/ort-wasm-simd-threaded.wasm",
+    "wasmGlue": "/ort-wasm-simd-threaded.mjs"
+  },
+  "preprocess": {
+    "inputSize": 416,
+    "colorOrder": "BGR",
+    "layout": "NCHW",
+    "dtype": "float32",
+    "alignment": "top-left",
+    "resizeMode": "nearest",
+    "padValue": 114
+  },
+  "postprocess": {
+    "strides": [8, 16, 32],
+    "numClasses": 80,
+    "scoreThreshold": 0.25,
+    "nmsIouThreshold": 0.45,
+    "classAgnosticNms": true,
+    "supportedClasses": {
+      "1": "bike",
+      "2": "car",
+      "3": "motorcycle",
+      "5": "bus",
+      "7": "truck"
+    }
+  }
+}

@@ -1,0 +1,1608 @@
+{
+  "schema_version": "1.0",
+  "fixture_id": "recrash-geometry-fixture-v1",
+  "provenance": "analytic_geometry_only_reference_truth",
+  "units": {
+    "time": "s",
+    "position": "m",
+    "velocity": "m/s",
+    "acceleration": "m/s^2",
+    "angle": "rad"
+  },
+  "explicit_gaps": {
+    "track_1_missing_timestamps_s": [
+      1.4,
+      1.5,
+      1.6
+    ]
+  },
+  "tracks": {
+    "1": [
+      {
+        "t_s": 0.0,
+        "observed": true,
+        "x_m": -9.0,
+        "y_m": 1.6,
+        "vx_mps": 6.0,
+        "vy_mps": 0.0,
+        "speed_mps": 6.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          57.304198,
+          189.251349
+        ]
+      },
+      {
+        "t_s": 0.1,
+        "observed": true,
+        "x_m": -8.4,
+        "y_m": 1.6,
+        "vx_mps": 6.0,
+        "vy_mps": 0.0,
+        "speed_mps": 6.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          72.419315,
+          184.6816
+        ]
+      },
+      {
+        "t_s": 0.2,
+        "observed": true,
+        "x_m": -7.8,
+        "y_m": 1.6,
+        "vx_mps": 6.0,
+        "vy_mps": 0.0,
+        "speed_mps": 6.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          87.004784,
+          180.271979
+        ]
+      },
+      {
+        "t_s": 0.3,
+        "observed": true,
+        "x_m": -7.2,
+        "y_m": 1.6,
+        "vx_mps": 6.0,
+        "vy_mps": 0.0,
+        "speed_mps": 6.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          101.087966,
+          176.014214
+        ]
+      },
+      {
+        "t_s": 0.4,
+        "observed": true,
+        "x_m": -6.6,
+        "y_m": 1.6,
+        "vx_mps": 6.0,
+        "vy_mps": 0.0,
+        "speed_mps": 6.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          114.694368,
+          171.900594
+        ]
+      },
+      {
+        "t_s": 0.5,
+        "observed": true,
+        "x_m": -6.0,
+        "y_m": 1.6,
+        "vx_mps": 6.0,
+        "vy_mps": 0.0,
+        "speed_mps": 6.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          127.847798,
+          167.923921
+        ]
+      },
+      {
+        "t_s": 0.6,
+        "observed": true,
+        "x_m": -5.4,
+        "y_m": 1.6,
+        "vx_mps": 6.0,
+        "vy_mps": 0.0,
+        "speed_mps": 6.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          140.570506,
+          164.077469
+        ]
+      },
+      {
+        "t_s": 0.7,
+        "observed": true,
+        "x_m": -4.8,
+        "y_m": 1.6,
+        "vx_mps": 6.0,
+        "vy_mps": 0.0,
+        "speed_mps": 6.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          152.883308,
+          160.354942
+        ]
+      },
+      {
+        "t_s": 0.8,
+        "observed": true,
+        "x_m": -4.2,
+        "y_m": 1.6,
+        "vx_mps": 6.0,
+        "vy_mps": 0.0,
+        "speed_mps": 6.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          164.805699,
+          156.750449
+        ]
+      },
+      {
+        "t_s": 0.9,
+        "observed": true,
+        "x_m": -3.6,
+        "y_m": 1.6,
+        "vx_mps": 6.0,
+        "vy_mps": 0.0,
+        "speed_mps": 6.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          176.355959,
+          153.258462
+        ]
+      },
+      {
+        "t_s": 1.0,
+        "observed": true,
+        "x_m": -3.0,
+        "y_m": 1.6,
+        "vx_mps": 6.0,
+        "vy_mps": 0.0,
+        "speed_mps": 6.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          187.551242,
+          149.873795
+        ]
+      },
+      {
+        "t_s": 1.1,
+        "observed": true,
+        "x_m": -2.4,
+        "y_m": 1.6,
+        "vx_mps": 6.0,
+        "vy_mps": 0.0,
+        "speed_mps": 6.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          198.407666,
+          146.591576
+        ]
+      },
+      {
+        "t_s": 1.2,
+        "observed": true,
+        "x_m": -1.8,
+        "y_m": 1.6,
+        "vx_mps": 6.0,
+        "vy_mps": 0.0,
+        "speed_mps": 6.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          208.940385,
+          143.407222
+        ]
+      },
+      {
+        "t_s": 1.3,
+        "observed": true,
+        "x_m": -1.2,
+        "y_m": 1.6,
+        "vx_mps": 6.0,
+        "vy_mps": 0.0,
+        "speed_mps": 6.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          219.163665,
+          140.31642
+        ]
+      },
+      {
+        "t_s": 1.4,
+        "observed": false,
+        "x_m": -0.6,
+        "y_m": 1.6,
+        "vx_mps": 6.0,
+        "vy_mps": 0.0,
+        "speed_mps": 6.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          229.090945,
+          137.315108
+        ]
+      },
+      {
+        "t_s": 1.5,
+        "observed": false,
+        "x_m": 0.0,
+        "y_m": 1.6,
+        "vx_mps": 6.0,
+        "vy_mps": 0.0,
+        "speed_mps": 6.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          238.734896,
+          134.399455
+        ]
+      },
+      {
+        "t_s": 1.6,
+        "observed": false,
+        "x_m": 0.6,
+        "y_m": 1.6,
+        "vx_mps": 6.0,
+        "vy_mps": 0.0,
+        "speed_mps": 6.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          248.107479,
+          131.565845
+        ]
+      },
+      {
+        "t_s": 1.7,
+        "observed": true,
+        "x_m": 1.2,
+        "y_m": 1.6,
+        "vx_mps": 6.0,
+        "vy_mps": 0.0,
+        "speed_mps": 6.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          257.219987,
+          128.810863
+        ]
+      },
+      {
+        "t_s": 1.8,
+        "observed": true,
+        "x_m": 1.8,
+        "y_m": 1.6,
+        "vx_mps": 6.0,
+        "vy_mps": 0.0,
+        "speed_mps": 6.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          266.083097,
+          126.131281
+        ]
+      },
+      {
+        "t_s": 1.9,
+        "observed": true,
+        "x_m": 2.4,
+        "y_m": 1.6,
+        "vx_mps": 6.0,
+        "vy_mps": 0.0,
+        "speed_mps": 6.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          274.706911,
+          123.524046
+        ]
+      },
+      {
+        "t_s": 2.0,
+        "observed": true,
+        "x_m": 3.0,
+        "y_m": 1.6,
+        "vx_mps": 6.0,
+        "vy_mps": 0.0,
+        "speed_mps": 6.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          283.100989,
+          120.986266
+        ]
+      },
+      {
+        "t_s": 2.1,
+        "observed": true,
+        "x_m": 3.6,
+        "y_m": 1.6,
+        "vx_mps": 6.0,
+        "vy_mps": 0.0,
+        "speed_mps": 6.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          291.274392,
+          118.515203
+        ]
+      },
+      {
+        "t_s": 2.2,
+        "observed": true,
+        "x_m": 4.2,
+        "y_m": 1.6,
+        "vx_mps": 6.0,
+        "vy_mps": 0.0,
+        "speed_mps": 6.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          299.235708,
+          116.108261
+        ]
+      },
+      {
+        "t_s": 2.3,
+        "observed": true,
+        "x_m": 4.8,
+        "y_m": 1.6,
+        "vx_mps": 6.0,
+        "vy_mps": 0.0,
+        "speed_mps": 6.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          306.993088,
+          113.762974
+        ]
+      },
+      {
+        "t_s": 2.4,
+        "observed": true,
+        "x_m": 5.4,
+        "y_m": 1.6,
+        "vx_mps": 6.0,
+        "vy_mps": 0.0,
+        "speed_mps": 6.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          314.554267,
+          111.477005
+        ]
+      },
+      {
+        "t_s": 2.5,
+        "observed": true,
+        "x_m": 6.0,
+        "y_m": 1.6,
+        "vx_mps": 6.0,
+        "vy_mps": 0.0,
+        "speed_mps": 6.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          321.926597,
+          109.248131
+        ]
+      },
+      {
+        "t_s": 2.6,
+        "observed": true,
+        "x_m": 6.6,
+        "y_m": 1.6,
+        "vx_mps": 6.0,
+        "vy_mps": 0.0,
+        "speed_mps": 6.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          329.117065,
+          107.074238
+        ]
+      },
+      {
+        "t_s": 2.7,
+        "observed": true,
+        "x_m": 7.2,
+        "y_m": 1.6,
+        "vx_mps": 6.0,
+        "vy_mps": 0.0,
+        "speed_mps": 6.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          336.132318,
+          104.953319
+        ]
+      },
+      {
+        "t_s": 2.8,
+        "observed": true,
+        "x_m": 7.8,
+        "y_m": 1.6,
+        "vx_mps": 6.0,
+        "vy_mps": 0.0,
+        "speed_mps": 6.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          342.978684,
+          102.883459
+        ]
+      },
+      {
+        "t_s": 2.9,
+        "observed": true,
+        "x_m": 8.4,
+        "y_m": 1.6,
+        "vx_mps": 6.0,
+        "vy_mps": 0.0,
+        "speed_mps": 6.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          349.66219,
+          100.862836
+        ]
+      },
+      {
+        "t_s": 3.0,
+        "observed": true,
+        "x_m": 9.0,
+        "y_m": 1.6,
+        "vx_mps": 6.0,
+        "vy_mps": 0.0,
+        "speed_mps": 6.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          356.188577,
+          98.889716
+        ]
+      }
+    ],
+    "2": [
+      {
+        "t_s": 0.0,
+        "observed": true,
+        "x_m": -8.0,
+        "y_m": -1.6,
+        "vx_mps": 8.0,
+        "vy_mps": 0.0,
+        "speed_mps": 8.0,
+        "ax_mps2": -2.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 2.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          117.844111,
+          214.837772
+        ]
+      },
+      {
+        "t_s": 0.1,
+        "observed": true,
+        "x_m": -7.21,
+        "y_m": -1.6,
+        "vx_mps": 7.8,
+        "vy_mps": 0.0,
+        "speed_mps": 7.8,
+        "ax_mps2": -2.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 2.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          138.008263,
+          207.617118
+        ]
+      },
+      {
+        "t_s": 0.2,
+        "observed": true,
+        "x_m": -6.44,
+        "y_m": -1.6,
+        "vx_mps": 7.6,
+        "vy_mps": 0.0,
+        "speed_mps": 7.6,
+        "ax_mps2": -2.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 2.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          156.69186,
+          200.92664
+        ]
+      },
+      {
+        "t_s": 0.3,
+        "observed": true,
+        "x_m": -5.69,
+        "y_m": -1.6,
+        "vx_mps": 7.4,
+        "vy_mps": 0.0,
+        "speed_mps": 7.4,
+        "ax_mps2": -2.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 2.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          174.035253,
+          194.716082
+        ]
+      },
+      {
+        "t_s": 0.4,
+        "observed": true,
+        "x_m": -4.96,
+        "y_m": -1.6,
+        "vx_mps": 7.2,
+        "vy_mps": 0.0,
+        "speed_mps": 7.2,
+        "ax_mps2": -2.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 2.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          190.161033,
+          188.941542
+        ]
+      },
+      {
+        "t_s": 0.5,
+        "observed": true,
+        "x_m": -4.25,
+        "y_m": -1.6,
+        "vx_mps": 7.0,
+        "vy_mps": 0.0,
+        "speed_mps": 7.0,
+        "ax_mps2": -2.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 2.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          205.176734,
+          183.564516
+        ]
+      },
+      {
+        "t_s": 0.6,
+        "observed": true,
+        "x_m": -3.56,
+        "y_m": -1.6,
+        "vx_mps": 6.8,
+        "vy_mps": 0.0,
+        "speed_mps": 6.8,
+        "ax_mps2": -2.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 2.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          219.177043,
+          178.551094
+        ]
+      },
+      {
+        "t_s": 0.7,
+        "observed": true,
+        "x_m": -2.89,
+        "y_m": -1.6,
+        "vx_mps": 6.6,
+        "vy_mps": 0.0,
+        "speed_mps": 6.6,
+        "ax_mps2": -2.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 2.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          232.245643,
+          173.871312
+        ]
+      },
+      {
+        "t_s": 0.8,
+        "observed": true,
+        "x_m": -2.24,
+        "y_m": -1.6,
+        "vx_mps": 6.4,
+        "vy_mps": 0.0,
+        "speed_mps": 6.4,
+        "ax_mps2": -2.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 2.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          244.456734,
+          169.498598
+        ]
+      },
+      {
+        "t_s": 0.9,
+        "observed": true,
+        "x_m": -1.61,
+        "y_m": -1.6,
+        "vx_mps": 6.2,
+        "vy_mps": 0.0,
+        "speed_mps": 6.2,
+        "ax_mps2": -2.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 2.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          255.876319,
+          165.409317
+        ]
+      },
+      {
+        "t_s": 1.0,
+        "observed": true,
+        "x_m": -1.0,
+        "y_m": -1.6,
+        "vx_mps": 6.0,
+        "vy_mps": 0.0,
+        "speed_mps": 6.0,
+        "ax_mps2": -2.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 2.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          266.563274,
+          161.582387
+        ]
+      },
+      {
+        "t_s": 1.1,
+        "observed": true,
+        "x_m": -0.41,
+        "y_m": -1.6,
+        "vx_mps": 5.8,
+        "vy_mps": 0.0,
+        "speed_mps": 5.8,
+        "ax_mps2": -2.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 2.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          276.57026,
+          157.998949
+        ]
+      },
+      {
+        "t_s": 1.2,
+        "observed": true,
+        "x_m": 0.16,
+        "y_m": -1.6,
+        "vx_mps": 5.6,
+        "vy_mps": 0.0,
+        "speed_mps": 5.6,
+        "ax_mps2": -2.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 2.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          285.944493,
+          154.642095
+        ]
+      },
+      {
+        "t_s": 1.3,
+        "observed": true,
+        "x_m": 0.71,
+        "y_m": -1.6,
+        "vx_mps": 5.4,
+        "vy_mps": 0.0,
+        "speed_mps": 5.4,
+        "ax_mps2": -2.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 2.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          294.728406,
+          151.496632
+        ]
+      },
+      {
+        "t_s": 1.4,
+        "observed": true,
+        "x_m": 1.24,
+        "y_m": -1.6,
+        "vx_mps": 5.2,
+        "vy_mps": 0.0,
+        "speed_mps": 5.2,
+        "ax_mps2": -2.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 2.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          302.960207,
+          148.548877
+        ]
+      },
+      {
+        "t_s": 1.5,
+        "observed": true,
+        "x_m": 1.75,
+        "y_m": -1.6,
+        "vx_mps": 5.0,
+        "vy_mps": 0.0,
+        "speed_mps": 5.0,
+        "ax_mps2": -2.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 2.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          310.674367,
+          145.786485
+        ]
+      },
+      {
+        "t_s": 1.6,
+        "observed": true,
+        "x_m": 2.24,
+        "y_m": -1.6,
+        "vx_mps": 4.8,
+        "vy_mps": 0.0,
+        "speed_mps": 4.8,
+        "ax_mps2": -2.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 2.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          317.902033,
+          143.198304
+        ]
+      },
+      {
+        "t_s": 1.7,
+        "observed": true,
+        "x_m": 2.71,
+        "y_m": -1.6,
+        "vx_mps": 4.6,
+        "vy_mps": 0.0,
+        "speed_mps": 4.6,
+        "ax_mps2": -2.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 2.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          324.671394,
+          140.774239
+        ]
+      },
+      {
+        "t_s": 1.8,
+        "observed": true,
+        "x_m": 3.16,
+        "y_m": -1.6,
+        "vx_mps": 4.4,
+        "vy_mps": 0.0,
+        "speed_mps": 4.4,
+        "ax_mps2": -2.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 2.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          331.007989,
+          138.505144
+        ]
+      },
+      {
+        "t_s": 1.9,
+        "observed": true,
+        "x_m": 3.59,
+        "y_m": -1.6,
+        "vx_mps": 4.2,
+        "vy_mps": 0.0,
+        "speed_mps": 4.2,
+        "ax_mps2": -2.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 2.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          336.934982,
+          136.382726
+        ]
+      },
+      {
+        "t_s": 2.0,
+        "observed": true,
+        "x_m": 4.0,
+        "y_m": -1.6,
+        "vx_mps": 4.0,
+        "vy_mps": 0.0,
+        "speed_mps": 4.0,
+        "ax_mps2": -2.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 2.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          342.473397,
+          134.399455
+        ]
+      },
+      {
+        "t_s": 2.1,
+        "observed": true,
+        "x_m": 4.39,
+        "y_m": -1.6,
+        "vx_mps": 3.8,
+        "vy_mps": 0.0,
+        "speed_mps": 3.8,
+        "ax_mps2": -2.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 2.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          347.642328,
+          132.548494
+        ]
+      },
+      {
+        "t_s": 2.2,
+        "observed": true,
+        "x_m": 4.76,
+        "y_m": -1.6,
+        "vx_mps": 3.6,
+        "vy_mps": 0.0,
+        "speed_mps": 3.6,
+        "ax_mps2": -2.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 2.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          352.45912,
+          130.823631
+        ]
+      },
+      {
+        "t_s": 2.3,
+        "observed": true,
+        "x_m": 5.11,
+        "y_m": -1.6,
+        "vx_mps": 3.4,
+        "vy_mps": 0.0,
+        "speed_mps": 3.4,
+        "ax_mps2": -2.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 2.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          356.939526,
+          129.219226
+        ]
+      },
+      {
+        "t_s": 2.4,
+        "observed": true,
+        "x_m": 5.44,
+        "y_m": -1.6,
+        "vx_mps": 3.2,
+        "vy_mps": 0.0,
+        "speed_mps": 3.2,
+        "ax_mps2": -2.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 2.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          361.097851,
+          127.730157
+        ]
+      },
+      {
+        "t_s": 2.5,
+        "observed": true,
+        "x_m": 5.75,
+        "y_m": -1.6,
+        "vx_mps": 3.0,
+        "vy_mps": 0.0,
+        "speed_mps": 3.0,
+        "ax_mps2": -2.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 2.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          364.947072,
+          126.351775
+        ]
+      },
+      {
+        "t_s": 2.6,
+        "observed": true,
+        "x_m": 6.04,
+        "y_m": -1.6,
+        "vx_mps": 2.8,
+        "vy_mps": 0.0,
+        "speed_mps": 2.8,
+        "ax_mps2": -2.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 2.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          368.498949,
+          125.079871
+        ]
+      },
+      {
+        "t_s": 2.7,
+        "observed": true,
+        "x_m": 6.31,
+        "y_m": -1.6,
+        "vx_mps": 2.6,
+        "vy_mps": 0.0,
+        "speed_mps": 2.6,
+        "ax_mps2": -2.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 2.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          371.764118,
+          123.910634
+        ]
+      },
+      {
+        "t_s": 2.8,
+        "observed": true,
+        "x_m": 6.56,
+        "y_m": -1.6,
+        "vx_mps": 2.4,
+        "vy_mps": 0.0,
+        "speed_mps": 2.4,
+        "ax_mps2": -2.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 2.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          374.752178,
+          122.840629
+        ]
+      },
+      {
+        "t_s": 2.9,
+        "observed": true,
+        "x_m": 6.79,
+        "y_m": -1.6,
+        "vx_mps": 2.2,
+        "vy_mps": 0.0,
+        "speed_mps": 2.2,
+        "ax_mps2": -2.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 2.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          377.471763,
+          121.866763
+        ]
+      },
+      {
+        "t_s": 3.0,
+        "observed": true,
+        "x_m": 7.0,
+        "y_m": -1.6,
+        "vx_mps": 2.0,
+        "vy_mps": 0.0,
+        "speed_mps": 2.0,
+        "ax_mps2": -2.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 2.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          379.930608,
+          120.986266
+        ]
+      }
+    ],
+    "3": [
+      {
+        "t_s": 0.0,
+        "observed": true,
+        "x_m": 4.5,
+        "y_m": 4.5,
+        "vx_mps": 0.0,
+        "vy_mps": 0.0,
+        "speed_mps": 0.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          267.830876,
+          101.782956
+        ]
+      },
+      {
+        "t_s": 0.1,
+        "observed": true,
+        "x_m": 4.5,
+        "y_m": 4.5,
+        "vx_mps": 0.0,
+        "vy_mps": 0.0,
+        "speed_mps": 0.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          267.830876,
+          101.782956
+        ]
+      },
+      {
+        "t_s": 0.2,
+        "observed": true,
+        "x_m": 4.5,
+        "y_m": 4.5,
+        "vx_mps": 0.0,
+        "vy_mps": 0.0,
+        "speed_mps": 0.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          267.830876,
+          101.782956
+        ]
+      },
+      {
+        "t_s": 0.3,
+        "observed": true,
+        "x_m": 4.5,
+        "y_m": 4.5,
+        "vx_mps": 0.0,
+        "vy_mps": 0.0,
+        "speed_mps": 0.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          267.830876,
+          101.782956
+        ]
+      },
+      {
+        "t_s": 0.4,
+        "observed": true,
+        "x_m": 4.5,
+        "y_m": 4.5,
+        "vx_mps": 0.0,
+        "vy_mps": 0.0,
+        "speed_mps": 0.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          267.830876,
+          101.782956
+        ]
+      },
+      {
+        "t_s": 0.5,
+        "observed": true,
+        "x_m": 4.5,
+        "y_m": 4.5,
+        "vx_mps": 0.0,
+        "vy_mps": 0.0,
+        "speed_mps": 0.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          267.830876,
+          101.782956
+        ]
+      },
+      {
+        "t_s": 0.6,
+        "observed": true,
+        "x_m": 4.5,
+        "y_m": 4.5,
+        "vx_mps": 0.0,
+        "vy_mps": 0.0,
+        "speed_mps": 0.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          267.830876,
+          101.782956
+        ]
+      },
+      {
+        "t_s": 0.7,
+        "observed": true,
+        "x_m": 4.5,
+        "y_m": 4.5,
+        "vx_mps": 0.0,
+        "vy_mps": 0.0,
+        "speed_mps": 0.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          267.830876,
+          101.782956
+        ]
+      },
+      {
+        "t_s": 0.8,
+        "observed": true,
+        "x_m": 4.5,
+        "y_m": 4.5,
+        "vx_mps": 0.0,
+        "vy_mps": 0.0,
+        "speed_mps": 0.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          267.830876,
+          101.782956
+        ]
+      },
+      {
+        "t_s": 0.9,
+        "observed": true,
+        "x_m": 4.5,
+        "y_m": 4.5,
+        "vx_mps": 0.0,
+        "vy_mps": 0.0,
+        "speed_mps": 0.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          267.830876,
+          101.782956
+        ]
+      },
+      {
+        "t_s": 1.0,
+        "observed": true,
+        "x_m": 4.5,
+        "y_m": 4.5,
+        "vx_mps": 0.0,
+        "vy_mps": 0.0,
+        "speed_mps": 0.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          267.830876,
+          101.782956
+        ]
+      },
+      {
+        "t_s": 1.1,
+        "observed": true,
+        "x_m": 4.5,
+        "y_m": 4.5,
+        "vx_mps": 0.0,
+        "vy_mps": 0.0,
+        "speed_mps": 0.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          267.830876,
+          101.782956
+        ]
+      },
+      {
+        "t_s": 1.2,
+        "observed": true,
+        "x_m": 4.5,
+        "y_m": 4.5,
+        "vx_mps": 0.0,
+        "vy_mps": 0.0,
+        "speed_mps": 0.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          267.830876,
+          101.782956
+        ]
+      },
+      {
+        "t_s": 1.3,
+        "observed": true,
+        "x_m": 4.5,
+        "y_m": 4.5,
+        "vx_mps": 0.0,
+        "vy_mps": 0.0,
+        "speed_mps": 0.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          267.830876,
+          101.782956
+        ]
+      },
+      {
+        "t_s": 1.4,
+        "observed": true,
+        "x_m": 4.5,
+        "y_m": 4.5,
+        "vx_mps": 0.0,
+        "vy_mps": 0.0,
+        "speed_mps": 0.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          267.830876,
+          101.782956
+        ]
+      },
+      {
+        "t_s": 1.5,
+        "observed": true,
+        "x_m": 4.5,
+        "y_m": 4.5,
+        "vx_mps": 0.0,
+        "vy_mps": 0.0,
+        "speed_mps": 0.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          267.830876,
+          101.782956
+        ]
+      },
+      {
+        "t_s": 1.6,
+        "observed": true,
+        "x_m": 4.5,
+        "y_m": 4.5,
+        "vx_mps": 0.0,
+        "vy_mps": 0.0,
+        "speed_mps": 0.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          267.830876,
+          101.782956
+        ]
+      },
+      {
+        "t_s": 1.7,
+        "observed": true,
+        "x_m": 4.5,
+        "y_m": 4.5,
+        "vx_mps": 0.0,
+        "vy_mps": 0.0,
+        "speed_mps": 0.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          267.830876,
+          101.782956
+        ]
+      },
+      {
+        "t_s": 1.8,
+        "observed": true,
+        "x_m": 4.5,
+        "y_m": 4.5,
+        "vx_mps": 0.0,
+        "vy_mps": 0.0,
+        "speed_mps": 0.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          267.830876,
+          101.782956
+        ]
+      },
+      {
+        "t_s": 1.9,
+        "observed": true,
+        "x_m": 4.5,
+        "y_m": 4.5,
+        "vx_mps": 0.0,
+        "vy_mps": 0.0,
+        "speed_mps": 0.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          267.830876,
+          101.782956
+        ]
+      },
+      {
+        "t_s": 2.0,
+        "observed": true,
+        "x_m": 4.5,
+        "y_m": 4.5,
+        "vx_mps": 0.0,
+        "vy_mps": 0.0,
+        "speed_mps": 0.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          267.830876,
+          101.782956
+        ]
+      },
+      {
+        "t_s": 2.1,
+        "observed": true,
+        "x_m": 4.5,
+        "y_m": 4.5,
+        "vx_mps": 0.0,
+        "vy_mps": 0.0,
+        "speed_mps": 0.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          267.830876,
+          101.782956
+        ]
+      },
+      {
+        "t_s": 2.2,
+        "observed": true,
+        "x_m": 4.5,
+        "y_m": 4.5,
+        "vx_mps": 0.0,
+        "vy_mps": 0.0,
+        "speed_mps": 0.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          267.830876,
+          101.782956
+        ]
+      },
+      {
+        "t_s": 2.3,
+        "observed": true,
+        "x_m": 4.5,
+        "y_m": 4.5,
+        "vx_mps": 0.0,
+        "vy_mps": 0.0,
+        "speed_mps": 0.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          267.830876,
+          101.782956
+        ]
+      },
+      {
+        "t_s": 2.4,
+        "observed": true,
+        "x_m": 4.5,
+        "y_m": 4.5,
+        "vx_mps": 0.0,
+        "vy_mps": 0.0,
+        "speed_mps": 0.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          267.830876,
+          101.782956
+        ]
+      },
+      {
+        "t_s": 2.5,
+        "observed": true,
+        "x_m": 4.5,
+        "y_m": 4.5,
+        "vx_mps": 0.0,
+        "vy_mps": 0.0,
+        "speed_mps": 0.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          267.830876,
+          101.782956
+        ]
+      },
+      {
+        "t_s": 2.6,
+        "observed": true,
+        "x_m": 4.5,
+        "y_m": 4.5,
+        "vx_mps": 0.0,
+        "vy_mps": 0.0,
+        "speed_mps": 0.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          267.830876,
+          101.782956
+        ]
+      },
+      {
+        "t_s": 2.7,
+        "observed": true,
+        "x_m": 4.5,
+        "y_m": 4.5,
+        "vx_mps": 0.0,
+        "vy_mps": 0.0,
+        "speed_mps": 0.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          267.830876,
+          101.782956
+        ]
+      },
+      {
+        "t_s": 2.8,
+        "observed": true,
+        "x_m": 4.5,
+        "y_m": 4.5,
+        "vx_mps": 0.0,
+        "vy_mps": 0.0,
+        "speed_mps": 0.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          267.830876,
+          101.782956
+        ]
+      },
+      {
+        "t_s": 2.9,
+        "observed": true,
+        "x_m": 4.5,
+        "y_m": 4.5,
+        "vx_mps": 0.0,
+        "vy_mps": 0.0,
+        "speed_mps": 0.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          267.830876,
+          101.782956
+        ]
+      },
+      {
+        "t_s": 3.0,
+        "observed": true,
+        "x_m": 4.5,
+        "y_m": 4.5,
+        "vx_mps": 0.0,
+        "vy_mps": 0.0,
+        "speed_mps": 0.0,
+        "ax_mps2": 0.0,
+        "ay_mps2": 0.0,
+        "acc_mps2": 0.0,
+        "yaw_rad": 0.0,
+        "ground_uv_480w_px": [
+          267.830876,
+          101.782956
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="ReCrash AI badge">
+  <rect x="2" y="2" width="44" height="44" rx="12" fill="#0b1828" stroke="#263240" stroke-width="2"/>
+  <path d="M9 36Q22 36 25 22T39 10M10 12Q22 12 24 25T38 37" stroke="#38bdf8" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+  <circle cx="24" cy="24" r="5.5" fill="#ffffff" stroke="#0b1828" stroke-width="2.5"/>
+</svg>
