@@ -116,6 +116,7 @@ export function createCanvasRecorder(
         };
       });
 
+      void stopPromise.catch(() => {}); // Cancellation can precede a stop() consumer.
       state = "recording";
       recorder.start(250);
       timer = setTimeout(() => {

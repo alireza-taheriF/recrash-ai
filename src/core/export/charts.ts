@@ -31,7 +31,7 @@ export type ChartSvgOptions = {
  * Splits polylines across time gaps and unavailable (NaN) derivatives so gaps are never interpolated.
  */
 export function buildSpeedChartSvg(
-  project: ProjectDocument,
+  project: VisualProject,
   paths: Point[][],
   options?: ChartSvgOptions,
 ): string {
@@ -161,7 +161,7 @@ export function buildSpeedChartSvg(
  * Generates a standalone, deterministic top-down SVG trajectory chart (X vs. Y).
  */
 export function buildTrajectoryChartSvg(
-  project: ProjectDocument,
+  project: VisualProject,
   paths: Point[][],
   options?: ChartSvgOptions,
 ): string {
@@ -326,3 +326,8 @@ export function captureVideoFrameDataUrl(
   ctx.drawImage(video, (width - fitWidth) / 2, (height - fitHeight) / 2, fitWidth, fitHeight);
   return canvas.toDataURL("image/png");
 }
+
+export type VisualProject = Pick<ProjectDocument,"projectId"|"schemaVersion"|"appVersion"|"unit"|"coordinateFrame"|"currentTimeS"|"selectedTrackId"|"engine"|"simulation"> & {
+ timing: Pick<ProjectDocument["timing"],"sampleRateHz"|"durationS">;
+ uncertainty: {interval: readonly number[]};
+};

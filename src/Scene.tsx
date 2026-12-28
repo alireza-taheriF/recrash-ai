@@ -88,6 +88,7 @@ class SceneErrorBoundary extends Component<
 }
 
 export function Scene({
+  autoOrbit,
   paths,
   current,
   t,
@@ -460,6 +461,7 @@ export function Scene({
           >
             <Suspense fallback={softwareElement}>
               <LazyThreeSceneCanvas
+                autoOrbit={autoOrbit}
                 vehicles={vehicles}
                 ghostVehicle={ghostVehicle}
                 segments={segments}

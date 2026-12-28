@@ -1,5 +1,6 @@
 "use client";
-import type { RefObject } from "react";
+import {SampleTransport} from "./SampleTransport";
+import {useState,type RefObject} from "react";
 import {
   Box as Cube,
   Crosshair,
@@ -16,7 +17,7 @@ import { Scene, color } from "../../Scene";
 import type { Point, Ref } from "../../core/math";
 
 export function ViewportSplit({
-  videoRef,
+  workspace,guideStage,selectedId,autoOrbit,videoRef,
   url,
   isLocal,
   aspect,
@@ -48,6 +49,7 @@ export function ViewportSplit({
   onToggleLines,
   onToggleGrid,
 }: {
+  workspace?:boolean; guideStage?:number;selectedId?:number;autoOrbit?:boolean;
   videoRef: RefObject<HTMLVideoElement | null>;
   url: string;
   isLocal: boolean;
@@ -80,11 +82,13 @@ export function ViewportSplit({
   onToggleLines: () => void;
   onToggleGrid: () => void;
 }) {
+  const [split,setSplit]=useState(50);
+  const width=guideStage!==undefined&&guideStage<2?100:split;
   const safeDuration = duration > 0 ? duration : 1;
   return (
     <div className="panel" inert={busy}>
-      <div className="split">
-        <div>
+      <div className="split viewer" style={{"--source":width+"%"} as React.CSSProperties}>
+        <div hidden={width===0}>
           <div className="title">
             <Video />
             Source footage <span>{isLocal ? "LOCAL" : "SYNTHETIC"}</span>
@@ -121,8 +125,9 @@ export function ViewportSplit({
                     <polyline
                       points={paths
                         .find((a) => a[0]?.id === b.id)
-                        ?.filter((a) => a.t <= time && a.t > time - 1.6)
-                        .map((a) => [a.x + a.w / 2, a.y + a.h * 0.7])
+                        ?.filter((a) => a.t <= b.t && a.t > b.t - 1.6)
+                        .reduce<Point[]>((seq,p)=>{if(seq.length&&p.t-seq[seq.length-1].t>gap)seq.length=0;seq.push(p);return seq},[])
+                        .map((a) => [a.x + a.w / 2, a.y + a.h * (["blue","red"].includes(a.label)?0.68:1)])
                         .join(" ")}
                       fill="none"
                       stroke={color(b.id)}
@@ -164,13 +169,13 @@ export function ViewportSplit({
             <small>CAM 01　·　{time.toFixed(3)} s</small>
           </div>
         </div>
-        <div>
+        <div hidden={width===100}>
           <div className="title">
             <Cube />
             3D reconstruction{" "}
             <span className="cyan">{metric ? "ESTIMATED" : "PIXELS"}</span>
           </div>
-          <Scene
+          <Scene selectedId={selectedId} autoOrbit={autoOrbit}
             paths={paths}
             current={current}
             t={time}
@@ -185,6 +190,7 @@ export function ViewportSplit({
         </div>
       </div>
       <div className="transport">
+        {workspace&&<SampleTransport {...{paths,time,rate,playing,onPause,onSeek,split,setSplit}}/>}
         <div className="timeline">
           <input
             aria-label="Time"
@@ -279,7 +285,7 @@ export function ViewportSplit({
             onClick={(e) =>
               document.fullscreenElement
                 ? document.exitFullscreen()
-                : e.currentTarget.closest(".panel")?.requestFullscreen()
+                : e.currentTarget.closest(".panel")?.requestFullscreen?.().catch(()=>alert("Fullscreen unavailable in this browser."))
             }
           >
             <Maximize />

@@ -1,3 +1,4 @@
+import type { VisualProject } from "./charts";
 import * as THREE from "three";
 import { GLTFExporter } from "three/examples/jsm/exporters/GLTFExporter.js";
 import { stop, type Point } from "../math";
@@ -170,7 +171,7 @@ async function withFileReaderSupport<T>(fn: () => Promise<T>): Promise<T> {
  * and optional counterfactual braking ghost vehicle.
  */
 export async function exportSceneGlb(
-  project: ProjectDocument,
+  project: VisualProject,
   paths: Point[][],
   options?: {
     capabilities?: ExportCapabilities;
@@ -256,7 +257,7 @@ export async function exportSceneGlb(
           Math.abs(b.t - project.currentTimeS),
       )[0];
 
-    if (nearest) {
+    if (nearest && Math.abs(nearest.t-project.currentTimeS) <= 0.51/project.timing.sampleRateHz) {
       const boxGeom = isMetric
         ? new THREE.BoxGeometry(4.4, 1.45, 1.85)
         : new THREE.BoxGeometry(0.8, 0.6, 0.8);

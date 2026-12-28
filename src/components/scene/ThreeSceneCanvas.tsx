@@ -30,6 +30,7 @@ import type {
 } from "./types";
 
 export type ThreeSceneCanvasProps = {
+  autoOrbit?:boolean;
   vehicles: VehicleTransform[];
   ghostVehicle?: VehicleTransform;
   segments: TrajectorySegment[];
@@ -53,10 +54,12 @@ export type ThreeSceneCanvasProps = {
 };
 
 function CameraRig({
+  autoOrbit,
   pose,
   preset,
 }: {
   pose: CameraPose;
+  autoOrbit?:boolean;
   preset: CameraPreset;
 }) {
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
@@ -168,6 +171,7 @@ function CameraRig({
       )}
       {enableOrbit && (
         <OrbitControls
+          autoRotate={!!autoOrbit} autoRotateSpeed={4}
           ref={controlsRef}
           makeDefault
           enableDamping
@@ -287,7 +291,7 @@ export default function ThreeSceneCanvas(props: ThreeSceneCanvasProps) {
           shadow-mapSize-height={1024}
         />
 
-        <CameraRig pose={cameraPose} preset={cameraPreset} />
+        <CameraRig autoOrbit={props.autoOrbit} pose={cameraPose} preset={cameraPreset} />
         <AdaptiveQualityProbe
           controller={controller}
           onTierChange={onQualityTierChange}

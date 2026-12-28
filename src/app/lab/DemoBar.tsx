@@ -1,5 +1,5 @@
 "use client";
-import { DEMO_STAGES } from "./format";
+import { DEMO_STAGES } from "../../components/demo/stages";
 
 export function DemoBar({
   stage,
@@ -18,7 +18,7 @@ export function DemoBar({
 }) {
   return (
     <article className="bar">
-      {stage + 1}/{DEMO_STAGES.length}　{DEMO_STAGES[stage]}
+      {stage + 1}/{DEMO_STAGES.length}　{DEMO_STAGES[stage].title}
       <button onClick={onToggleAuto}>{auto ? "Pause" : "Auto guide"}</button>
       <button onClick={onRestart}>Restart</button>
       <button disabled={!stage} onClick={onBack}>
@@ -28,6 +28,7 @@ export function DemoBar({
         Next
       </button>
       <a href="/workspace?import">Import ↗</a>
+      <small aria-live="polite" style={{width:"100%"}}>{DEMO_STAGES[stage].provenance} · {DEMO_STAGES[stage].summary}</small>
     </article>
   );
 }

@@ -259,6 +259,7 @@ export type SceneDiagnostics = {
 };
 
 export type SceneProps = {
+  autoOrbit?:boolean;
   paths: Point[][];
   current: Point[];
   t: number;

@@ -1,5 +1,7 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { VisualDownloads } from "./app/lab/VisualDownloads";
+import { createInitialDemoState, demoReducer, getStageCommand, resolveDemoKeyAction } from "./components/demo/controller";
+import { useReducer, useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "zustand";
 import { del, get, set } from "idb-keyval";
 import {
@@ -99,8 +101,7 @@ function Lab({
   const state = useStore(store);
 
   const [url, setUrl] = useState("/" + k + ".mp4");
-  const [stage, setStage] = useState(0);
-  const [auto, setAuto] = useState(false);
+  const [{stage,auto},dispatch]=useReducer(demoReducer,createInitialDemoState());
   const isFirstSyntheticLoad = useRef(true);
 
   useEffect(() => {
@@ -124,7 +125,7 @@ function Lab({
       .then((r) => r.json())
       .then((boxes) => {
         if (
-          !fetchController.signal.aborted &&
+          !fetchController.signal.aborted && !store.getState().busy && store.getState().provenance==="none" &&
           !fileRef.current?.files?.length &&
           !videoRef.current?.src.startsWith("blob:")
         ) {
@@ -305,34 +306,27 @@ function Lab({
 
   useEffect(() => {
     if (!demo) return;
-    store.getState().setOverlays({ lines: stage > 0, grid: stage >= 2 });
-    if (stage === 4) {
-      pause();
-      seek(closest?.t ?? 4, "demo");
+    const cmd=getStageCommand(stage,{closestTimeSec:closest?.t,reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches});
+    store.getState().setOverlays({ lines:cmd.showLines, grid:cmd.showGrid });
+    pause();
+    if(cmd.seekToSec!==null)seek(cmd.seekToSec,"demo");
+    if(auto&&cmd.playback==="play"){
+      if(cmd.seekToSec===null) seek(0,"demo");
+      togglePlay();
     }
-    if (stage === 6) {
-      pause();
-      seek(2.5, "demo");
+    if(cmd.simulation==="off"||stage>=9)store.getState().resetSimulation();
+    if(cmd.simulation==="start")beginSimulation();
+    if(cmd.simulation==="compare"&&state.simActive)store.getState().updateSimulation({simDelay:cmd.simulationDelaySec});
+    const timer=auto?setTimeout(()=>dispatch({type:"TICK_ADVANCE"}),cmd.spec.durationSec*1000):undefined;
+    function onKeyDown(e:KeyboardEvent){
+      const target=e.target as HTMLElement;
+      if(e.key===" "&&target.closest("button,a"))return;
+      const action=resolveDemoKeyAction({key:e.key,ctrlKey:e.ctrlKey,altKey:e.altKey,metaKey:e.metaKey,targetTagName:target.tagName,isContentEditable:target.isContentEditable});
+      if(action){e.preventDefault();dispatch(action)}
     }
-    if (stage === 7) beginSimulation();
-    if (stage === 8) {
-      store.getState().updateSimulation({ simDelay: 0.25 });
-      seek(4, "demo");
-    }
-    if (stage === 11) setAuto(false);
-    const timer = auto
-      ? setTimeout(() => setStage((s) => Math.min(11, s + 1)), 8500)
-      : undefined;
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "ArrowRight") setStage((s) => Math.min(11, s + 1));
-      if (e.key === "ArrowLeft") setStage((s) => Math.max(0, s - 1));
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [stage, auto]);
+    window.addEventListener("keydown",onKeyDown);
+    return ()=>{clearTimeout(timer);window.removeEventListener("keydown",onKeyDown)};
+  },[stage,auto,demo]);
 
   function loadLocalFile(file: File) {
     if (file.size > 500e6) {
@@ -345,6 +339,8 @@ function Lab({
   }
 
   async function runAnalysis() {
+    if(state.busy)return;
+    if(auto)dispatch({type:"INTERRUPT"});
     pause();
     store.getState().resetSimulation();
     store.getState().setBusy(true);
@@ -417,20 +413,17 @@ function Lab({
     }
   }
 
-  const report = useMemo(
-    () =>
-      buildExportReport(
+  const makeReport = () => buildExportReport(
         state,
         project,
         paths,
         selectedObservation,
         closest,
         interval,
-      ),
-    [state, project, paths, selectedObservation, closest, interval],
-  );
+      );
 
   async function exportPdf() {
+    const report=makeReport();
     const { jsPDF } = await import("jspdf");
     const doc = new jsPDF();
     doc.text(
@@ -554,7 +547,7 @@ function Lab({
     set("project", {
       schemaVersion: SESSION_SCHEMA_VERSION,
       source: state.sourceFile,
-      session: report.session,
+      session: makeReport().session,
       k,
     })
       .then(() => store.getState().setMessage("Saved locally"))
@@ -611,15 +604,10 @@ function Lab({
         <DemoBar
           stage={stage}
           auto={auto}
-          onToggleAuto={() => {
-            const nextAuto = !auto;
-            setAuto(nextAuto);
-            if (nextAuto && !state.clock.playing) togglePlay();
-            else pause();
-          }}
-          onRestart={() => setStage(0)}
-          onBack={() => setStage((s) => Math.max(0, s - 1))}
-          onNext={() => setStage((s) => Math.min(11, s + 1))}
+          onToggleAuto={()=>dispatch({type:"TOGGLE_AUTO"})}
+          onRestart={()=>{pause();seek(0,"demo");dispatch({type:"RESTART"})}}
+          onBack={()=>dispatch({type:"PREV"})}
+          onNext={()=>dispatch({type:"NEXT"})}
         />
       )}
       {work && (
@@ -647,6 +635,9 @@ function Lab({
         />
       )}
       <ViewportSplit
+        workspace={work}
+        selectedId={state.selectedTrackId} autoOrbit={demo&&stage===5&&auto&&!matchMedia("(prefers-reduced-motion: reduce)").matches}
+        guideStage={demo?stage:undefined}
         videoRef={videoRef}
         url={url}
         isLocal={state.source.kind === "local"}
@@ -686,7 +677,7 @@ function Lab({
         }}
         onSeek={(t) => seek(t, "seek")}
         onPause={pause}
-        onTogglePlay={togglePlay}
+        onTogglePlay={()=>{if(auto)dispatch({type:"INTERRUPT"});togglePlay()}}
         onChangeRate={(rate) => {
           store.getState().setRate(rate);
           if (videoRef.current) videoRef.current.playbackRate = rate;
@@ -823,18 +814,20 @@ function Lab({
       )}
       {demo && stage === 10 && <MethodologyView />}
       {work && (
-        <ProjectActionsBar
+        <fieldset disabled={state.busy} className="project-tools"><ProjectActionsBar
           onSaveLocal={saveLocally}
-          onRestoreLocal={restoreLocally}
+          onRestoreLocal={()=>restoreLocally().catch(()=>store.getState().setMessage("Cannot read saved project"))}
           onDeleteLocal={() =>
             del("project").then(() =>
               store.getState().setMessage("Deleted saved copy"),
-            )
+            ).catch(()=>store.getState().setMessage("Deletion failed"))
           }
-          onExportJson={() => save("analysis.json", JSON.stringify(report))}
+          onExportJson={() => save("analysis.json", JSON.stringify(makeReport()))}
           onExportCsv={() => save("tracks.csv", formatTracksCsv(paths, unit))}
-          onExportPdf={exportPdf}
+          onExportPdf={()=>void exportPdf().catch(()=>store.getState().setMessage("PDF unavailable. Load a decodable frame first."))}
         />
+        <VisualDownloads key={state.sourceToken} makeReport={makeReport}/>
+        </fieldset>
       )}
     </div>
   );
