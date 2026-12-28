@@ -1,3 +1,9 @@
+import {
+  type TrackLedgerState,
+  applyTrackOperation,
+  createTrackLedger,
+  getActiveBoxes,
+} from "../core/tracking";
 import { createStore } from "zustand/vanilla";
 import {
   type Box,
@@ -81,7 +87,9 @@ export function snapshotObservation(
   };
 }
 
-function normalizePoints(points: number[][]): [number, number, number, number][] {
+function normalizePoints(
+  points: number[][],
+): [number, number, number, number][] {
   return points
     .filter((p) => p.length === 4 && p.every(Number.isFinite))
     .map(([u, v, X, Y]) => [u, v, X, Y]);
@@ -137,6 +145,29 @@ function migrateLegacyHistory(
   return records;
 }
 
+function recoverLedger(session: AnalysisSession): TrackLedgerState {
+  const audit = session.trackAudit;
+  if (!audit) return createTrackLedger(session.evidence.rows);
+  const { baseRows, operations, redoStack } = audit;
+  let ledger = createTrackLedger(baseRows);
+  let active = ledger;
+  for (const edit of [...operations, ...redoStack]) {
+    ledger = applyTrackOperation(ledger, edit.operation, edit.timestampIso);
+    const replay = ledger.operations.at(-1)!;
+    if (replay.seq !== edit.seq || replay.summary !== edit.summary) {
+      throw new Error("Inconsistent track operation");
+    }
+    if (edit.seq === operations.length) active = ledger;
+  }
+  if (
+    JSON.stringify(getActiveBoxes(active)) !==
+    JSON.stringify(session.evidence.rows)
+  ) {
+    throw new Error("Active evidence differs from track audit");
+  }
+  return { ...active, redoStack: ledger.operations.slice(operations.length) };
+}
+
 export type MigrationResult =
   | { ok: true; project: StoredProjectV2; migratedFrom?: "1.0" }
   | { ok: false; error: string };
@@ -149,6 +180,11 @@ export function parseAndMigrateProject(
 ): MigrationResult {
   const v2 = StoredProjectV2Schema.safeParse(raw);
   if (v2.success) {
+    try {
+      if (v2.data.session.trackAudit) recoverLedger(v2.data.session);
+    } catch {
+      return { ok: false, error: "Invalid or inconsistent track audit" };
+    }
     return {
       ok: true,
       project: {
@@ -185,7 +221,10 @@ export function parseAndMigrateProject(
   const normalizedPoints = normalizePoints(report.points);
   const projector = calibrate(normalizedPoints);
   const hz = report.hz ?? 10;
-  const time = Math.max(0, Math.min(report.time ?? (localFile ? 0 : 2.6), duration));
+  const time = Math.max(
+    0,
+    Math.min(report.time ?? (localFile ? 0 : 2.6), duration),
+  );
   const trackId = report.id ?? report.rows[0]?.id ?? 1;
 
   const session: AnalysisSession = {
@@ -290,6 +329,9 @@ export interface LabState {
   points: Ref;
   calibrating: boolean;
   rows: Box[];
+  baseRows: Box[];
+  ledger: TrackLedgerState;
+  setLedger: (ledger: TrackLedgerState) => void;
   engine: string;
   actualHz: number;
   analysisWidth: number;
@@ -322,10 +364,7 @@ export interface LabState {
     mode: "YOLOX" | "Color",
     analysisWidth: number,
   ) => boolean;
-  applyManualObservation: (
-    before: Box | undefined,
-    after: Box,
-  ) => void;
+  applyManualObservation: (before: Box | undefined, after: Box) => void;
   setMetadata: (
     duration: number,
     videoWidth: number,
@@ -343,7 +382,9 @@ export interface LabState {
   setBusy: (busy: boolean) => void;
   setMode: (mode: "YOLOX" | "Color") => void;
   setAnalysisWidth: (width: number) => void;
-  setRange: (patch: Partial<{ start: number; end: number; hz: number }>) => void;
+  setRange: (
+    patch: Partial<{ start: number; end: number; hz: number }>,
+  ) => void;
   setOverlays: (patch: Partial<{ lines: boolean; grid: boolean }>) => void;
   setUncertainty: (patch: Partial<UncertaintyConfig>) => void;
   startSimulation: (origin: Point) => void;
@@ -370,6 +411,8 @@ export function createLabStore(initialClipIndex: number, initialName: string) {
     points: refs.map((p) => [...p]),
     calibrating: false,
     rows: [],
+    baseRows: [],
+    ledger: createTrackLedger([]),
     engine: "Precomputed color",
     actualHz: 10,
     analysisWidth: 480,
@@ -413,6 +456,8 @@ export function createLabStore(initialClipIndex: number, initialName: string) {
         points: refs.map((p) => [...p]),
         calibrating: false,
         rows: [],
+        baseRows: [],
+        ledger: createTrackLedger([]),
         engine: "Precomputed color",
         actualHz: 10,
         analysisWidth: 480,
@@ -448,6 +493,8 @@ export function createLabStore(initialClipIndex: number, initialName: string) {
         points: [],
         calibrating: false,
         rows: [],
+        baseRows: [],
+        ledger: createTrackLedger([]),
         engine: "No analysis",
         actualHz: 10,
         analysisWidth: 480,
@@ -467,9 +514,16 @@ export function createLabStore(initialClipIndex: number, initialName: string) {
     },
 
     applyPrecomputedRows(token, rows) {
-      if (get().sourceToken !== token) return false;
+      if (
+        get().sourceToken !== token ||
+        get().provenance !== "none" ||
+        get().busy
+      )
+        return false;
       set({
         rows: rows.map((r) => ({ ...r })),
+        baseRows: rows.map((r) => ({ ...r })),
+        ledger: createTrackLedger(rows),
         engine: "Precomputed color",
         actualHz: 10,
         provenance: "precomputed",
@@ -486,6 +540,8 @@ export function createLabStore(initialClipIndex: number, initialName: string) {
       const duration = get().clock.duration;
       set((state) => ({
         rows: rows.map((r) => ({ ...r })),
+        baseRows: rows.map((r) => ({ ...r })),
+        ledger: createTrackLedger(rows),
         actualHz: hz,
         analysisWidth,
         engine: mode,
@@ -506,34 +562,75 @@ export function createLabStore(initialClipIndex: number, initialName: string) {
       return true;
     },
 
-    applyManualObservation(before, after) {
-      set((state) => {
-        const record: EditRecord = {
-          timestamp: new Date().toISOString(),
-          action: before ? "replace" : "add",
-          before: before ? { ...before } : null,
-          after: { ...after },
-          sourceId: state.source.id,
-        };
-        const nextRows = [
-          ...state.rows.filter(
-            (r) => !(before && r.t === before.t && r.id === before.id),
-          ),
-          { ...after },
-        ].sort((a, b) => a.t - b.t);
-        return {
-          rows: nextRows,
-          selectedTrackId: after.id,
-          provenance: "manual-edit",
-          editHistory: [...state.editHistory, record],
-          simActive: false,
-          simOrigin: undefined,
-        };
+    setLedger(ledger) {
+      const current = get();
+      if (
+        current.busy ||
+        ledger.baseObservations !== current.ledger.baseObservations
+      ) {
+        throw new Error("Analysis changed. Pause and retry the edit.");
+      }
+      if (ledger.operations.length > 500 || current.baseRows.length > 100000) {
+        throw new Error("Editor limit reached (500 changes or 100,000 boxes).");
+      }
+      const rows = getActiveBoxes(ledger);
+      const selectedTrackId = rows.some((r) => r.id === current.selectedTrackId)
+        ? current.selectedTrackId
+        : (rows[0]?.id ?? 1);
+      set({
+        ledger,
+        rows,
+        selectedTrackId,
+        provenance: ledger.operations.length
+          ? "manual-edit"
+          : current.engine === "Precomputed color"
+            ? "precomputed"
+            : current.engine === "No analysis"
+              ? "none"
+              : "restored",
+        simActive: false,
+        simOrigin: undefined,
+        message: `${rows.length} active boxes · ${ledger.operations.length} active track edits`,
       });
     },
 
+    applyManualObservation(before, after) {
+      const state = get();
+      // A new ID adds a separate vehicle without deleting the selected sample.
+      const replace = before?.id === after.id;
+      const { id, t, x, y, w, h, label } = after;
+      try {
+        const ledger = applyTrackOperation(
+          state.ledger,
+          replace
+            ? {
+                type: "correct",
+                trackId: id,
+                t: before.t,
+                patch: { t, x, y, w, h, label },
+              }
+            : { type: "add", box: { id, t, x, y, w, h, label } },
+        );
+        state.setLedger(ledger);
+        const record: EditRecord = {
+          timestamp: ledger.operations.at(-1)!.timestampIso,
+          action: replace ? "replace" : "add",
+          before: replace ? { ...before } : null,
+          after: { ...after },
+          sourceId: state.source.id,
+        };
+        set({
+          selectedTrackId: id,
+          editHistory: [...state.editHistory, record],
+        });
+      } catch (error) {
+        set({ message: "Invalid observation: " + String(error) });
+      }
+    },
+
     setMetadata(duration, videoWidth, videoHeight) {
-      const safeDuration = Number.isFinite(duration) && duration > 0 ? duration : 0;
+      const safeDuration =
+        Number.isFinite(duration) && duration > 0 ? duration : 0;
       const aspect =
         videoWidth > 0 && videoHeight > 0 ? videoWidth / videoHeight : 16 / 9;
       set((state) => ({
@@ -556,7 +653,9 @@ export function createLabStore(initialClipIndex: number, initialName: string) {
     seekClock(time, timeSource) {
       const duration = get().clock.duration;
       const clamped =
-        duration > 0 ? Math.max(0, Math.min(time, duration)) : Math.max(0, time);
+        duration > 0
+          ? Math.max(0, Math.min(time, duration))
+          : Math.max(0, time);
       set((state) => ({
         clock: {
           ...state.clock,
@@ -691,6 +790,9 @@ export function createLabStore(initialClipIndex: number, initialName: string) {
         },
         points: s.calibration.points.map((p) => [...p]),
         calibrating: false,
+        busy: false,
+        baseRows: s.trackAudit?.baseRows ?? s.evidence.rows,
+        ledger: recoverLedger(s),
         rows: s.evidence.rows.map((r) => ({ ...r })),
         engine: s.evidence.engine,
         actualHz: s.evidence.actualHz,
@@ -709,9 +811,11 @@ export function createLabStore(initialClipIndex: number, initialName: string) {
         hz: s.evidence.actualHz,
         start: 0,
         end: Math.min(s.clock.duration, 60),
-        mode: s.evidence.engine === "Color" || s.evidence.engine === "Precomputed color"
-          ? "Color"
-          : "YOLOX",
+        mode:
+          s.evidence.engine === "Color" ||
+          s.evidence.engine === "Precomputed color"
+            ? "Color"
+            : "YOLOX",
       });
       return nextToken;
     },
@@ -747,6 +851,14 @@ export function buildAnalysisSession(
       trackId: state.selectedTrackId,
       observation: snapshotObservation(selectedObservation, unit),
     },
+    trackAudit:
+      state.ledger.operations.length || state.ledger.redoStack.length
+        ? {
+            baseRows: state.baseRows,
+            operations: [...state.ledger.operations],
+            redoStack: [...state.ledger.redoStack],
+          }
+        : undefined,
     editHistory: state.editHistory.map((e) => ({ ...e })),
     uncertainty: { ...state.uncertainty },
     simulation: {

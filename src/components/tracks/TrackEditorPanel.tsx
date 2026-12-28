@@ -31,6 +31,7 @@ export interface TrackEditorPanelProps {
   currentTime: number;
   /** Media duration in seconds. */
   duration: number;
+  frameHeight?: number;
   /** Optional tolerance in seconds for matching an observation at currentTime (default 0.055 s). */
   timeMatchToleranceSeconds?: number;
   /** Callback when the user selects a track. */
@@ -82,6 +83,7 @@ export function TrackEditorPanel({
   selectedTrackId,
   currentTime,
   duration,
+  frameHeight = Infinity,
   timeMatchToleranceSeconds = 0.055,
   onSelectTrack,
   onLedgerChange,
@@ -118,9 +120,16 @@ export function TrackEditorPanel({
         !o.excluded &&
         Math.abs(o.t - currentTime) <= timeMatchToleranceSeconds,
     );
-    candidates.sort((a, b) => Math.abs(a.t - currentTime) - Math.abs(b.t - currentTime));
+    candidates.sort(
+      (a, b) => Math.abs(a.t - currentTime) - Math.abs(b.t - currentTime),
+    );
     return candidates[0];
-  }, [ledger.observations, selectedTrackId, currentTime, timeMatchToleranceSeconds]);
+  }, [
+    ledger.observations,
+    selectedTrackId,
+    currentTime,
+    timeMatchToleranceSeconds,
+  ]);
 
   const mergeCandidates = useMemo(
     () =>
@@ -140,9 +149,7 @@ export function TrackEditorPanel({
       onLedgerChange(next);
       if (nextSelected !== undefined) onSelectTrack(nextSelected);
     } catch (err) {
-      setError(
-        err instanceof TrackOperationError ? err.message : String(err),
-      );
+      setError(err instanceof TrackOperationError ? err.message : String(err));
     }
   }
 
@@ -189,7 +196,9 @@ export function TrackEditorPanel({
 
   function handleExcludeCurrent() {
     if (!currentObs) {
-      setError("No active observation on the selected track at the current timestamp.");
+      setError(
+        "No active observation on the selected track at the current timestamp.",
+      );
       return;
     }
     runOp(() =>
@@ -219,6 +228,17 @@ export function TrackEditorPanel({
     const h = Number(boxForm.h);
     const label = boxForm.label.trim() || "manual";
 
+    if (
+      !boxForm.x.trim() ||
+      !boxForm.y.trim() ||
+      x < 0 ||
+      y < 0 ||
+      x + w > 480.001 ||
+      y + h > frameHeight + 1
+    ) {
+      setError("Enter a box inside the analysis frame.");
+      return;
+    }
     if (t < 0 || t > duration + 1e-6) {
       setError(`Timestamp must be between 0 and ${duration.toFixed(3)} s.`);
       return;
@@ -255,7 +275,7 @@ export function TrackEditorPanel({
       w: String(Number(currentObs.w.toFixed(2))),
       h: String(Number(currentObs.h.toFixed(2))),
       label: currentObs.label,
-      t: String(Number(currentObs.t.toFixed(3))),
+      t: String(currentObs.t),
     });
   }
 
@@ -264,6 +284,8 @@ export function TrackEditorPanel({
       aria-label="Track lifecycle and correction controls"
       style={{
         display: "flex",
+        width: "100%",
+        overflowWrap: "anywhere",
         flexDirection: "column",
         gap: "12px",
         padding: "16px",
@@ -284,7 +306,14 @@ export function TrackEditorPanel({
         <h3 style={{ margin: 0, color: "var(--text)" }}>
           Track lifecycle &amp; audit
         </h3>
-        <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "8px",
+            alignItems: "center",
+          }}
+        >
           <button
             type="button"
             disabled={ledger.operations.length === 0}
@@ -311,6 +340,10 @@ export function TrackEditorPanel({
         </div>
       </div>
 
+      <p style={{ margin: 0 }}>
+        Load the current sample before correcting it. Save or export before
+        re-running analysis, which resets edits.
+      </p>
       {error && (
         <p
           role="alert"
@@ -362,25 +395,40 @@ export function TrackEditorPanel({
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(260px,100%), 1fr))",
           gap: "10px",
         }}
       >
-        <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "6px",
+            alignItems: "center",
+          }}
+        >
           <input
+            maxLength={100}
             type="text"
             aria-label="New track name"
             placeholder="Rename track..."
             value={renameValue}
             onChange={(e) => setRenameValue(e.target.value)}
-            style={{ flex: 1, border: "1px solid var(--line)" }}
+            style={{ minWidth: 0, flex: 1, border: "1px solid var(--line)" }}
           />
           <button type="button" onClick={handleRename}>
             <Tag /> Rename
           </button>
         </div>
 
-        <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "6px",
+            alignItems: "center",
+          }}
+        >
           <input
             type="number"
             step="0.01"
@@ -395,12 +443,19 @@ export function TrackEditorPanel({
           </button>
         </div>
 
-        <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "6px",
+            alignItems: "center",
+          }}
+        >
           <select
             aria-label="Merge target track"
             value={mergeTargetId}
             onChange={(e) => setMergeTargetId(e.target.value)}
-            style={{ flex: 1 }}
+            style={{ minWidth: 0, flex: 1 }}
           >
             <option value="">Merge into...</option>
             {mergeCandidates.map(({ summary, check }) => (
@@ -420,7 +475,14 @@ export function TrackEditorPanel({
           </button>
         </div>
 
-        <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "6px",
+            alignItems: "center",
+          }}
+        >
           <button
             type="button"
             disabled={!currentObs}
@@ -442,6 +504,7 @@ export function TrackEditorPanel({
         style={{
           border: "1px solid var(--line)",
           borderRadius: "8px",
+          minWidth: 0,
           padding: "10px",
           margin: 0,
         }}
@@ -476,6 +539,7 @@ export function TrackEditorPanel({
           <label style={{ fontSize: "12px" }}>
             label{" "}
             <input
+              maxLength={100}
               type="text"
               aria-label="Observation label"
               value={boxForm.label}

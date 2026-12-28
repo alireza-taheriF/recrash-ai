@@ -948,6 +948,8 @@ function reduceOperation(
       const updatedBox: Box = {
         ...cloneBox(current),
         ...operation.patch,
+        // The original detector score belongs only to the original box.
+        score: undefined,
       };
       validateBoxGeometry(updatedBox);
 

@@ -34,6 +34,7 @@ import { DemoBar } from "./app/lab/DemoBar";
 import { AnalysisToolbar } from "./app/lab/AnalysisToolbar";
 import { ViewportSplit } from "./app/lab/ViewportSplit";
 import { CalibrationPanel } from "./app/lab/CalibrationPanel";
+import { TrackEditorPanel } from "./components/tracks";
 import { TracksPanel } from "./app/lab/TracksPanel";
 import { UncertaintySimPanel } from "./app/lab/UncertaintySimPanel";
 import { ProjectActionsBar } from "./app/lab/ProjectActionsBar";
@@ -102,6 +103,7 @@ function Lab({
 
   const [url, setUrl] = useState("/" + k + ".mp4");
   const [{stage,auto},dispatch]=useReducer(demoReducer,createInitialDemoState());
+  const [editing, setEditing] = useState(false);
   const isFirstSyntheticLoad = useRef(true);
 
   useEffect(() => {
@@ -483,6 +485,9 @@ function Lab({
         "Simulation quantiles 5-95% " +
           interval.slice(0, 2).map(fmt).join(" - "),
         "Research prototype. Results require independent verification.",
+        "Active track corrections: " + state.ledger.operations.length,
+        ...state.ledger.operations.map(edit => edit.timestampIso + " " + edit.summary),
+        "Legacy quick-entry log includes changes even if undone. See JSON trackAudit for replay.",
         JSON.stringify({
           ...report,
           rows: undefined,
@@ -522,7 +527,8 @@ function Lab({
     if (
       parts.length !== 6 ||
       !parts.every(Number.isFinite) ||
-      !Number.isInteger(trackId) ||
+      !Number.isSafeInteger(trackId) ||
+      x < 0 || y < 0 || x + w > 480.001 || y + h > 480 / state.source.aspect + 1 ||
       trackId < 1 ||
       w <= 0 ||
       h <= 0 ||
@@ -770,6 +776,22 @@ function Lab({
       )}
       {work && (
         <>
+          <article>
+            <button type="button" aria-expanded={editing}
+              onClick={() => { pause(); setEditing(!editing); }}>
+              {editing ? "Hide track editor" : "Open track editor"} · {state.ledger.operations.length} active edits
+            </button>
+            {editing && (state.busy || state.clock.playing ? (
+              <p>Pause playback and finish processing to edit tracks.</p>
+            ) : (
+              <TrackEditorPanel key={state.sourceToken}
+                ledger={state.ledger} selectedTrackId={state.selectedTrackId}
+                currentTime={state.clock.time} duration={state.clock.duration}
+                frameHeight={480/state.source.aspect}
+                timeMatchToleranceSeconds={0.5 / state.actualHz + 0.0001}
+                onSelectTrack={state.selectTrack} onLedgerChange={state.setLedger} />
+            ))}
+          </article>
           <MeasurementPanel
             bundles={measurementBundles}
             selectedTrackId={state.selectedTrackId}

@@ -14,6 +14,43 @@ export const BoxSchema = z.object({
   score: z.number().finite().optional(),
 });
 
+const trackId = z.number().int().positive();
+const observationId = z.string().max(80).optional();
+const time = z.number().finite().nonnegative();
+const editTarget = { trackId, observationId, t: time.optional() };
+const auditEntry = z.object({
+  seq: trackId,
+  timestampIso: z.iso.datetime(),
+  summary: z.string().max(1024),
+  operation: z.discriminatedUnion("type", [
+    z.object({ type: z.literal("rename"), trackId, name: z.string().max(100) }),
+    z.object({ type: z.literal("split"), trackId, splitTime: time }),
+    z.object({
+      type: z.literal("merge"),
+      sourceTrackId: trackId,
+      targetTrackId: trackId,
+    }),
+    z.object({
+      type: z.literal("exclude"),
+      ...editTarget,
+      excludeAll: z.boolean().optional(),
+    }),
+    z.object({ type: z.literal("add"), box: BoxSchema.omit({ score: true }) }),
+    z.object({
+      type: z.literal("correct"),
+      ...editTarget,
+      patch: BoxSchema.omit({ id: true, score: true }).partial(),
+    }),
+  ]),
+});
+const trackAudit = z.object({
+  // Unsorted detector order defines the observation IDs used by the audit.
+  baseRows: z.array(BoxSchema).max(100000),
+  operations: z.array(auditEntry).max(500),
+  redoStack: z.array(auditEntry).max(500),
+});
+export type TrackAudit = z.infer<typeof trackAudit>;
+
 export const RefPointSchema = z.tuple([
   z.number().finite(),
   z.number().finite(),
@@ -155,6 +192,7 @@ export const AnalysisSessionSchema = z.object({
     observation: SelectedObservationSnapshotSchema.nullable(),
   }),
   editHistory: z.array(EditRecordSchema),
+  trackAudit: trackAudit.optional(),
   uncertainty: UncertaintyConfigSchema,
   simulation: SimulationConfigSchema,
 });
