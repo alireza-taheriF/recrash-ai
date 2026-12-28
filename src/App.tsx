@@ -1,6 +1,11 @@
 "use client";
 import { VisualDownloads } from "./app/lab/VisualDownloads";
-import { createInitialDemoState, demoReducer, getStageCommand, resolveDemoKeyAction } from "./components/demo/controller";
+import {
+  createInitialDemoState,
+  demoReducer,
+  getStageCommand,
+  resolveDemoKeyAction,
+} from "./components/demo/controller";
 import { useReducer, useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "zustand";
 import { del, get, set } from "idb-keyval";
@@ -104,7 +109,10 @@ function Lab({
   const state = useStore(store);
 
   const [url, setUrl] = useState("/" + k + ".mp4");
-  const [{stage,auto},dispatch]=useReducer(demoReducer,createInitialDemoState());
+  const [{ stage, auto }, dispatch] = useReducer(
+    demoReducer,
+    createInitialDemoState(),
+  );
   const [editing, setEditing] = useState(false);
   const [cpuOnly, setCpuOnly] = useState(false);
   const isFirstSyntheticLoad = useRef(true);
@@ -130,7 +138,9 @@ function Lab({
       .then((r) => r.json())
       .then((boxes) => {
         if (
-          !fetchController.signal.aborted && !store.getState().busy && store.getState().provenance==="none" &&
+          !fetchController.signal.aborted &&
+          !store.getState().busy &&
+          store.getState().provenance === "none" &&
           !fileRef.current?.files?.length &&
           !videoRef.current?.src.startsWith("blob:")
         ) {
@@ -221,14 +231,16 @@ function Lab({
 
   const paths = useMemo(
     () =>
-      Array.from(new Set(state.rows.map((b) => b.id))).map((trackId) =>
-        path(
-          state.rows.filter((b) => b.id === trackId),
-          project,
-          gap,
-          state.smooth,
-        ),
-      ).filter((samples) => samples.length > 0),
+      Array.from(new Set(state.rows.map((b) => b.id)))
+        .map((trackId) =>
+          path(
+            state.rows.filter((b) => b.id === trackId),
+            project,
+            gap,
+            state.smooth,
+          ),
+        )
+        .filter((samples) => samples.length > 0),
     [state.rows, project, gap, state.smooth],
   );
 
@@ -267,9 +279,7 @@ function Lab({
 
   const interval = useMemo(
     () =>
-      selectedObservation &&
-      !state.clock.playing &&
-      camera.canSample
+      selectedObservation && !state.clock.playing && camera.canSample
         ? mc(
             track,
             state.points,
@@ -329,27 +339,50 @@ function Lab({
 
   useEffect(() => {
     if (!demo) return;
-    const cmd=getStageCommand(stage,{closestTimeSec:closest?.t,reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches});
-    store.getState().setOverlays({ lines:cmd.showLines, grid:cmd.showGrid });
+    const cmd = getStageCommand(stage, {
+      closestTimeSec: closest?.t,
+      reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
+    });
+    store.getState().setOverlays({ lines: cmd.showLines, grid: cmd.showGrid });
     pause();
-    if(cmd.seekToSec!==null)seek(cmd.seekToSec,"demo");
-    if(auto&&cmd.playback==="play"){
-      if(cmd.seekToSec===null) seek(0,"demo");
+    if (cmd.seekToSec !== null) seek(cmd.seekToSec, "demo");
+    if (auto && cmd.playback === "play") {
+      if (cmd.seekToSec === null) seek(0, "demo");
       togglePlay();
     }
-    if(cmd.simulation==="off"||stage>=9)store.getState().resetSimulation();
-    if(cmd.simulation==="start")beginSimulation();
-    if(cmd.simulation==="compare"&&state.simActive)store.getState().updateSimulation({simDelay:cmd.simulationDelaySec});
-    const timer=auto?setTimeout(()=>dispatch({type:"TICK_ADVANCE"}),cmd.spec.durationSec*1000):undefined;
-    function onKeyDown(e:KeyboardEvent){
-      const target=e.target as HTMLElement;
-      if(e.key===" "&&target.closest("button,a"))return;
-      const action=resolveDemoKeyAction({key:e.key,ctrlKey:e.ctrlKey,altKey:e.altKey,metaKey:e.metaKey,targetTagName:target.tagName,isContentEditable:target.isContentEditable});
-      if(action){e.preventDefault();dispatch(action)}
+    if (cmd.simulation === "off" || stage >= 9)
+      store.getState().resetSimulation();
+    if (cmd.simulation === "start") beginSimulation();
+    if (cmd.simulation === "compare" && state.simActive)
+      store.getState().updateSimulation({ simDelay: cmd.simulationDelaySec });
+    const timer = auto
+      ? setTimeout(
+          () => dispatch({ type: "TICK_ADVANCE" }),
+          cmd.spec.durationSec * 1000,
+        )
+      : undefined;
+    function onKeyDown(e: KeyboardEvent) {
+      const target = e.target as HTMLElement;
+      if (e.key === " " && target.closest("button,a")) return;
+      const action = resolveDemoKeyAction({
+        key: e.key,
+        ctrlKey: e.ctrlKey,
+        altKey: e.altKey,
+        metaKey: e.metaKey,
+        targetTagName: target.tagName,
+        isContentEditable: target.isContentEditable,
+      });
+      if (action) {
+        e.preventDefault();
+        dispatch(action);
+      }
     }
-    window.addEventListener("keydown",onKeyDown);
-    return ()=>{clearTimeout(timer);window.removeEventListener("keydown",onKeyDown)};
-  },[stage,auto,demo]);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [stage, auto, demo]);
 
   function loadLocalFile(file: File) {
     if (file.size > 500e6) {
@@ -362,8 +395,8 @@ function Lab({
   }
 
   async function runAnalysis() {
-    if(state.busy)return;
-    if(auto)dispatch({type:"INTERRUPT"});
+    if (state.busy) return;
+    if (auto) dispatch({ type: "INTERRUPT" });
     pause();
     store.getState().resetSimulation();
     store.getState().setBusy(true);
@@ -427,9 +460,13 @@ function Lab({
           .getState()
           .setMessage(
             `${mode} · ${data.length} detections · ${result.decodeBackend} · ${result.timingSource} · ${result.frames.length} frames` +
-            (result.variableFrameRate ? " · VFR" : "") +
-            (result.inference ? ` · ${result.inference.activeBackend} · ${result.inference.cacheState} · ${result.inference.integrityState}` +
-              (result.inference.fallbackReason ? ` · ${result.inference.fallbackReason}` : "") : ""),
+              (result.variableFrameRate ? " · VFR" : "") +
+              (result.inference
+                ? ` · ${result.inference.activeBackend} · ${result.inference.cacheState} · ${result.inference.integrityState}` +
+                  (result.inference.fallbackReason
+                    ? ` · ${result.inference.fallbackReason}`
+                    : "")
+                : ""),
           );
       }
     } catch (e) {
@@ -443,18 +480,20 @@ function Lab({
     }
   }
 
-  const makeReport = () => ({...buildExportReport(
-        state,
-        project,
-        paths,
-        selectedObservation,
-        closest,
-        interval,
-      ),camera:camera.report});
-
+  const makeReport = () => ({
+    ...buildExportReport(
+      state,
+      project,
+      paths,
+      selectedObservation,
+      closest,
+      interval,
+    ),
+    camera: camera.report,
+  });
 
   async function exportPdf() {
-    const report=makeReport();
+    const report = makeReport();
     const { jsPDF } = await import("jspdf");
     const doc = new jsPDF();
     doc.text(
@@ -515,7 +554,9 @@ function Lab({
           interval.slice(0, 2).map(fmt).join(" - "),
         "Research prototype. Results require independent verification.",
         "Active track corrections: " + state.ledger.operations.length,
-        ...state.ledger.operations.map(edit => edit.timestampIso + " " + edit.summary),
+        ...state.ledger.operations.map(
+          (edit) => edit.timestampIso + " " + edit.summary,
+        ),
         "Legacy quick-entry log includes changes even if undone. See JSON trackAudit for replay.",
         JSON.stringify({
           ...report,
@@ -557,7 +598,10 @@ function Lab({
       parts.length !== 6 ||
       !parts.every(Number.isFinite) ||
       !Number.isSafeInteger(trackId) ||
-      x < 0 || y < 0 || x + w > 480.001 || y + h > 480 / state.source.aspect + 1 ||
+      x < 0 ||
+      y < 0 ||
+      x + w > 480.001 ||
+      y + h > 480 / state.source.aspect + 1 ||
       trackId < 1 ||
       w <= 0 ||
       h <= 0 ||
@@ -643,10 +687,14 @@ function Lab({
         <DemoBar
           stage={stage}
           auto={auto}
-          onToggleAuto={()=>dispatch({type:"TOGGLE_AUTO"})}
-          onRestart={()=>{pause();seek(0,"demo");dispatch({type:"RESTART"})}}
-          onBack={()=>dispatch({type:"PREV"})}
-          onNext={()=>dispatch({type:"NEXT"})}
+          onToggleAuto={() => dispatch({ type: "TOGGLE_AUTO" })}
+          onRestart={() => {
+            pause();
+            seek(0, "demo");
+            dispatch({ type: "RESTART" });
+          }}
+          onBack={() => dispatch({ type: "PREV" })}
+          onNext={() => dispatch({ type: "NEXT" })}
         />
       )}
       {work && (
@@ -677,8 +725,14 @@ function Lab({
       )}
       <ViewportSplit
         workspace={work}
-        selectedId={state.selectedTrackId} autoOrbit={demo&&stage===5&&auto&&!matchMedia("(prefers-reduced-motion: reduce)").matches}
-        guideStage={demo?stage:undefined}
+        selectedId={state.selectedTrackId}
+        autoOrbit={
+          demo &&
+          stage === 5 &&
+          auto &&
+          !matchMedia("(prefers-reduced-motion: reduce)").matches
+        }
+        guideStage={demo ? stage : undefined}
         videoRef={videoRef}
         url={url}
         isLocal={state.source.kind === "local"}
@@ -719,7 +773,10 @@ function Lab({
         }}
         onSeek={(t) => seek(t, "seek")}
         onPause={pause}
-        onTogglePlay={()=>{if(auto)dispatch({type:"INTERRUPT"});togglePlay()}}
+        onTogglePlay={() => {
+          if (auto) dispatch({ type: "INTERRUPT" });
+          togglePlay();
+        }}
         onChangeRate={(rate) => {
           store.getState().setRate(rate);
           if (videoRef.current) videoRef.current.playbackRate = rate;
@@ -827,20 +884,33 @@ function Lab({
       {work && (
         <>
           <article>
-            <button type="button" aria-expanded={editing}
-              onClick={() => { pause(); setEditing(!editing); }}>
-              {editing ? "Hide track editor" : "Open track editor"} · {state.ledger.operations.length} active edits
+            <button
+              type="button"
+              aria-expanded={editing}
+              onClick={() => {
+                pause();
+                setEditing(!editing);
+              }}
+            >
+              {editing ? "Hide track editor" : "Open track editor"} ·{" "}
+              {state.ledger.operations.length} active edits
             </button>
-            {editing && (state.busy || state.clock.playing ? (
-              <p>Pause playback and finish processing to edit tracks.</p>
-            ) : (
-              <TrackEditorPanel key={state.sourceToken}
-                ledger={state.ledger} selectedTrackId={state.selectedTrackId}
-                currentTime={state.clock.time} duration={state.clock.duration}
-                frameHeight={480/state.source.aspect}
-                timeMatchToleranceSeconds={0.5 / state.actualHz + 0.0001}
-                onSelectTrack={state.selectTrack} onLedgerChange={state.setLedger} />
-            ))}
+            {editing &&
+              (state.busy || state.clock.playing ? (
+                <p>Pause playback and finish processing to edit tracks.</p>
+              ) : (
+                <TrackEditorPanel
+                  key={state.sourceToken}
+                  ledger={state.ledger}
+                  selectedTrackId={state.selectedTrackId}
+                  currentTime={state.clock.time}
+                  duration={state.clock.duration}
+                  frameHeight={480 / state.source.aspect}
+                  timeMatchToleranceSeconds={0.5 / state.actualHz + 0.0001}
+                  onSelectTrack={state.selectTrack}
+                  onLedgerChange={state.setLedger}
+                />
+              ))}
           </article>
           <MeasurementPanel
             bundles={measurementBundles}
@@ -860,18 +930,16 @@ function Lab({
             maxGapSec={gap}
             durationSec={state.clock.duration}
           />
-          {selectedObservation &&
-            !state.clock.playing &&
-            camera.canSample && (
-              <UncertaintyPanel
-                rows={state.rows}
-                points={state.points}
-                gapS={gap}
-                trackId={state.selectedTrackId}
-                selectedTrackIndex={track.indexOf(selectedObservation)}
-                currentTimeS={state.clock.time}
-              />
-            )}
+          {selectedObservation && !state.clock.playing && camera.canSample && (
+            <UncertaintyPanel
+              rows={state.rows}
+              points={state.points}
+              gapS={gap}
+              trackId={state.selectedTrackId}
+              selectedTrackIndex={track.indexOf(selectedObservation)}
+              currentTimeS={state.clock.time}
+            />
+          )}
         </>
       )}
       {valid && (
@@ -886,19 +954,32 @@ function Lab({
       )}
       {demo && stage === 10 && <MethodologyView />}
       {work && (
-        <fieldset disabled={state.busy} className="project-tools"><ProjectActionsBar
-          onSaveLocal={saveLocally}
-          onRestoreLocal={()=>restoreLocally().catch(()=>store.getState().setMessage("Cannot read saved project"))}
-          onDeleteLocal={() =>
-            del("project").then(() =>
-              store.getState().setMessage("Deleted saved copy"),
-            ).catch(()=>store.getState().setMessage("Deletion failed"))
-          }
-          onExportJson={() => save("analysis.json", JSON.stringify(makeReport()))}
-          onExportCsv={() => save("tracks.csv", formatTracksCsv(paths, unit))}
-          onExportPdf={()=>void exportPdf().catch(()=>store.getState().setMessage("PDF unavailable. Load a decodable frame first."))}
-        />
-        <VisualDownloads key={state.sourceToken} makeReport={makeReport}/>
+        <fieldset disabled={state.busy} className="project-tools">
+          <ProjectActionsBar
+            onSaveLocal={saveLocally}
+            onRestoreLocal={() =>
+              restoreLocally().catch(() =>
+                store.getState().setMessage("Cannot read saved project"),
+              )
+            }
+            onDeleteLocal={() =>
+              del("project")
+                .then(() => store.getState().setMessage("Deleted saved copy"))
+                .catch(() => store.getState().setMessage("Deletion failed"))
+            }
+            onExportJson={() =>
+              save("analysis.json", JSON.stringify(makeReport()))
+            }
+            onExportCsv={() => save("tracks.csv", formatTracksCsv(paths, unit))}
+            onExportPdf={() =>
+              void exportPdf().catch(() =>
+                store
+                  .getState()
+                  .setMessage("PDF unavailable. Load a decodable frame first."),
+              )
+            }
+          />
+          <VisualDownloads key={state.sourceToken} makeReport={makeReport} />
         </fieldset>
       )}
     </div>

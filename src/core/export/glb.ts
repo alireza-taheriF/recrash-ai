@@ -58,8 +58,7 @@ function packGltfJsonToGlb(gltf: Record<string, unknown>): Uint8Array {
   let binChunk: Uint8Array | null = null;
 
   const buffers = clone.buffers as
-    | Array<{ uri?: string; byteLength: number }>
-    | undefined;
+    Array<{ uri?: string; byteLength: number }> | undefined;
   if (Array.isArray(buffers) && buffers.length === 1 && buffers[0].uri) {
     const decoded = decodeBase64DataUri(buffers[0].uri);
     if (decoded) {
@@ -257,7 +256,11 @@ export async function exportSceneGlb(
           Math.abs(b.t - project.currentTimeS),
       )[0];
 
-    if (nearest && Math.abs(nearest.t-project.currentTimeS) <= 0.51/project.timing.sampleRateHz) {
+    if (
+      nearest &&
+      Math.abs(nearest.t - project.currentTimeS) <=
+        0.51 / project.timing.sampleRateHz
+    ) {
       const boxGeom = isMetric
         ? new THREE.BoxGeometry(4.4, 1.45, 1.85)
         : new THREE.BoxGeometry(0.8, 0.6, 0.8);
@@ -317,7 +320,9 @@ export async function exportSceneGlb(
               resolve(result as Record<string, unknown>);
             } else {
               reject(
-                new Error("GLTFExporter did not produce a glTF JSON structure."),
+                new Error(
+                  "GLTFExporter did not produce a glTF JSON structure.",
+                ),
               );
             }
           },

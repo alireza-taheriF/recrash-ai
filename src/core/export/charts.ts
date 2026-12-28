@@ -229,7 +229,8 @@ export function buildTrajectoryChartSvg(
     const { origin, delayS, speedMs, mu } = project.simulation;
     const simPts: string[] = [];
     for (let step = 0; step <= 20; step++) {
-      const dt = (step / 20) * Math.max(0.5, project.timing.durationS - origin.t);
+      const dt =
+        (step / 20) * Math.max(0.5, project.timing.durationS - origin.t);
       const dist = stop(speedMs, delayS, mu, dt);
       const gx = origin.X + dist * Math.cos(origin.angle);
       const gy = origin.Y + dist * Math.sin(origin.angle);
@@ -293,13 +294,10 @@ export async function canvasToPngBlob(
   canvas: HTMLCanvasElement,
 ): Promise<Blob> {
   return await new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => {
-        if (blob) resolve(blob);
-        else reject(new Error("Canvas PNG encoding failed."));
-      },
-      "image/png",
-    );
+    canvas.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error("Canvas PNG encoding failed."));
+    }, "image/png");
   });
 }
 
@@ -323,11 +321,28 @@ export function captureVideoFrameDataUrl(
   ctx.fillRect(0, 0, width, height);
   const fitHeight = Math.min(width / aspect, height);
   const fitWidth = fitHeight * aspect;
-  ctx.drawImage(video, (width - fitWidth) / 2, (height - fitHeight) / 2, fitWidth, fitHeight);
+  ctx.drawImage(
+    video,
+    (width - fitWidth) / 2,
+    (height - fitHeight) / 2,
+    fitWidth,
+    fitHeight,
+  );
   return canvas.toDataURL("image/png");
 }
 
-export type VisualProject = Pick<ProjectDocument,"projectId"|"schemaVersion"|"appVersion"|"unit"|"coordinateFrame"|"currentTimeS"|"selectedTrackId"|"engine"|"simulation"> & {
- timing: Pick<ProjectDocument["timing"],"sampleRateHz"|"durationS">;
- uncertainty: {interval: readonly number[]};
+export type VisualProject = Pick<
+  ProjectDocument,
+  | "projectId"
+  | "schemaVersion"
+  | "appVersion"
+  | "unit"
+  | "coordinateFrame"
+  | "currentTimeS"
+  | "selectedTrackId"
+  | "engine"
+  | "simulation"
+> & {
+  timing: Pick<ProjectDocument["timing"], "sampleRateHz" | "durationS">;
+  uncertainty: { interval: readonly (number | null)[] };
 };

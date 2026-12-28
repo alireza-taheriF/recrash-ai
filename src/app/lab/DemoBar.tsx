@@ -28,7 +28,9 @@ export function DemoBar({
         Next
       </button>
       <a href="/workspace?import">Import ↗</a>
-      <small aria-live="polite" style={{width:"100%"}}>{DEMO_STAGES[stage].provenance} · {DEMO_STAGES[stage].summary}</small>
+      <small aria-live="polite" style={{ width: "100%" }}>
+        {DEMO_STAGES[stage].provenance} · {DEMO_STAGES[stage].summary}
+      </small>
     </article>
   );
 }

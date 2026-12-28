@@ -248,7 +248,8 @@ export function Scene({
   );
 
   const ruler = useMemo(
-    () => computeRulerMeasurement(vehicles, activeSelectedId, ghostVehicle, metric),
+    () =>
+      computeRulerMeasurement(vehicles, activeSelectedId, ghostVehicle, metric),
     [vehicles, activeSelectedId, ghostVehicle, metric],
   );
 
@@ -314,15 +315,15 @@ export function Scene({
     () =>
       Boolean(
         uncertainty &&
-          Object.values(uncertainty).some(
-            (u) =>
-              u &&
-              u.provenance !== "unavailable" &&
-              Number.isFinite(u.sigmaX) &&
-              Number.isFinite(u.sigmaY) &&
-              u.sigmaX > 0 &&
-              u.sigmaY > 0,
-          ),
+        Object.values(uncertainty).some(
+          (u) =>
+            u &&
+            u.provenance !== "unavailable" &&
+            Number.isFinite(u.sigmaX) &&
+            Number.isFinite(u.sigmaY) &&
+            u.sigmaX > 0 &&
+            u.sigmaY > 0,
+        ),
       ),
     [uncertainty],
   );
