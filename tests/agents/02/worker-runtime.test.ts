@@ -64,7 +64,10 @@ sub = img[np.ix_(ys, xs)]
 tensor[0, 0, :rh, :rw] = sub[:, :, 2]
 tensor[0, 1, :rh, :rw] = sub[:, :, 1]
 tensor[0, 2, :rh, :rw] = sub[:, :, 0]
-sess = ort.InferenceSession("public/nano.onnx", providers=["CPUExecutionProvider"])
+options = ort.SessionOptions()
+options.intra_op_num_threads = 1
+options.inter_op_num_threads = 1
+sess = ort.InferenceSession("public/nano.onnx", sess_options=options, providers=["CPUExecutionProvider"])
 out = sess.run(None, {sess.get_inputs()[0].name: tensor})[0].reshape(-1, 85)
 veh_ids = [1, 2, 3, 5, 7]
 labels = {1: "bike", 2: "car", 3: "motorcycle", 5: "bus", 7: "truck"}

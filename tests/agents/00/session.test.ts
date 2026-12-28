@@ -10,6 +10,7 @@ import {
   selectTrackObservation,
 } from "../../../src/core/math";
 import {
+  buildAnalysisSession,
   buildExportReport,
   createLabStore,
   formatTracksCsv,
@@ -130,6 +131,17 @@ describe("00 · Versioned analysis session & legacy migration", () => {
 });
 
 describe("00 · Source switching & stale-state isolation", () => {
+
+  it("restores the color detector for a precomputed synthetic session", () => {
+    const store = createLabStore(0, clipNames[0]);
+    const session = buildAnalysisSession(store.getState(), null, undefined);
+    expect(session.evidence.engine).toBe("Precomputed color");
+
+    store.getState().setMode("YOLOX");
+    store.getState().restoreProject({ schemaVersion: SESSION_SCHEMA_VERSION, k: 0, session });
+    expect(store.getState().mode).toBe("Color");
+  });
+
   it("resets state atomically and rejects stale async results when switching sources", () => {
     const store = createLabStore(0, clipNames[0]);
     const initialToken = store.getState().sourceToken;

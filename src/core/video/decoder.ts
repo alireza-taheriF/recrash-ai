@@ -28,10 +28,7 @@ export interface VideoFrameCallbackMetadataLike {
 
 export type VideoElementWithRvfc = HTMLVideoElement & {
   requestVideoFrameCallback(
-    callback: (
-      now: number,
-      metadata: VideoFrameCallbackMetadataLike,
-    ) => void,
+    callback: (now: number, metadata: VideoFrameCallbackMetadataLike) => void,
   ): number;
   cancelVideoFrameCallback(handle: number): void;
 };
@@ -39,7 +36,8 @@ export type VideoElementWithRvfc = HTMLVideoElement & {
 export function isWebCodecsSupported(): boolean {
   return (
     typeof globalThis !== "undefined" &&
-    typeof (globalThis as Record<string, unknown>).VideoDecoder === "function" &&
+    typeof (globalThis as Record<string, unknown>).VideoDecoder ===
+      "function" &&
     typeof (globalThis as Record<string, unknown>).EncodedVideoChunk ===
       "function"
   );
@@ -125,9 +123,11 @@ export async function seekNativeVideoFrame(
 
   const seekPromise = new Promise<NativeSeekResult>((resolve, reject) => {
     let settled = false;
+    let seekTimeout: ReturnType<typeof setTimeout> | null = null;
     let fallbackTimer: ReturnType<typeof setTimeout> | null = null;
 
     const detach = () => {
+      if (seekTimeout !== null) clearTimeout(seekTimeout);
       video.removeEventListener("seeked", onSeeked);
       video.removeEventListener("error", onError);
       if (fallbackTimer !== null) {
@@ -137,7 +137,8 @@ export async function seekNativeVideoFrame(
       if (
         rvfcHandle !== null &&
         hasRequestVideoFrameCallback(video) &&
-        typeof (video as VideoElementWithRvfc).cancelVideoFrameCallback === "function"
+        typeof (video as VideoElementWithRvfc).cancelVideoFrameCallback ===
+          "function"
       ) {
         (video as VideoElementWithRvfc).cancelVideoFrameCallback(rvfcHandle);
         rvfcHandle = null;
@@ -216,6 +217,22 @@ export async function seekNativeVideoFrame(
 
     const sameTime =
       Math.abs(video.currentTime - clampedReq) < 1e-6 && video.readyState >= 2;
+    seekTimeout = setTimeout(() => {
+      if (
+        !video.seeking &&
+        video.readyState >= 2 &&
+        Math.abs(video.currentTime - clampedReq) < 0.01
+      ) {
+        resolveApproximate();
+      } else {
+        fail(
+          new MediaValidationError(
+            "DECODE_FAILED",
+            "Timed out waiting for the requested video frame.",
+          ),
+        );
+      }
+    }, 2500);
     video.currentTime = clampedReq;
     if (sameTime && fallbackTimer === null) {
       // Guard against browsers that suppress seeked/rVFC when seeking to the current timestamp.

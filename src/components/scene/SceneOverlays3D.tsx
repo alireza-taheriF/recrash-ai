@@ -14,6 +14,7 @@ type SceneOverlays3DProps = {
   showFrustum: boolean;
   showRulers: boolean;
   showLabels: boolean;
+  labelPortal: React.RefObject<HTMLDivElement>;
   metric: boolean;
   frustum: FrustumGeometryData | null;
   ruler: RulerMeasurement | null;
@@ -27,6 +28,7 @@ export function SceneOverlays3D({
   showFrustum,
   showRulers,
   showLabels,
+  labelPortal,
   metric,
   frustum,
   ruler,
@@ -115,7 +117,7 @@ export function SceneOverlays3D({
             lineWidth={1.6}
           />
           {showLabels && (
-            <Html
+            <Html portal={labelPortal}
               position={[
                 frustum.apexWorld[0],
                 frustum.apexWorld[1] + 0.9,
@@ -170,7 +172,7 @@ export function SceneOverlays3D({
             lineWidth={2}
           />
           {showLabels && (
-            <Html
+            <Html portal={labelPortal}
               position={[0, 0.45, scaleBar.start[2]]}
               center
               style={{ pointerEvents: "none" }}
@@ -203,7 +205,7 @@ export function SceneOverlays3D({
                 gapSize={0.2}
               />
               {showLabels && (
-                <Html
+                <Html portal={labelPortal}
                   position={[
                     (ruler.fromWorld[0] + ruler.toWorld[0]) / 2,
                     Math.max(ruler.fromWorld[1], ruler.toWorld[1]) + 0.65,

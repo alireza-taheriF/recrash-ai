@@ -100,8 +100,8 @@ export function AnalysisToolbar({
           </strong>
         )}
         {message} · {videoWidth} × {videoHeight} · {fmt(duration)} s ·{" "}
-        {Math.ceil((end - start) * hz)} seeks · approximate timing ·{" "}
-        {mode === "Color" ? "RGB worker" : "YOLOX-Nano 0.1.1rc0 · WASM CPU"}
+        {Math.ceil((end - start) * hz)} requested samples ·{" "}
+        {mode === "Color" ? "RGB worker" : "YOLOX-Nano 0.1.1rc0"}
       </p>
     </article>
   );
