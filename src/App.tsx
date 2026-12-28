@@ -1,4 +1,6 @@
 "use client";
+import { readSession } from "./app/projectTransfer";
+import type { CounterfactualRunResult } from "./core/simulation";
 import { VisualDownloads } from "./app/lab/VisualDownloads";
 import {
   createInitialDemoState,
@@ -108,6 +110,9 @@ function Lab({
   const [store] = useState(() => createLabStore(k, names[k]));
   const state = useStore(store);
 
+  const [slot, setSlot] = useState("project");
+  const runs = useRef<{ token: number; data: unknown } | null>(null);
+  const scenarios = useRef<readonly CounterfactualRunResult[]>([]);
   const [url, setUrl] = useState("/" + k + ".mp4");
   const [{ stage, auto }, dispatch] = useReducer(
     demoReducer,
@@ -115,6 +120,7 @@ function Lab({
   );
   const [editing, setEditing] = useState(false);
   const [cpuOnly, setCpuOnly] = useState(false);
+  const lastStage = useRef(-1);
   const isFirstSyntheticLoad = useRef(true);
 
   useEffect(() => {
@@ -307,7 +313,10 @@ function Lab({
   );
 
   const ghost =
-    state.simActive && state.simOrigin && state.clock.time >= state.simOrigin.t
+    project &&
+    state.simActive &&
+    state.simOrigin &&
+    state.clock.time >= state.simOrigin.t
       ? {
           ...state.simOrigin,
           X:
@@ -343,18 +352,26 @@ function Lab({
       closestTimeSec: closest?.t,
       reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
     });
-    store.getState().setOverlays({ lines: cmd.showLines, grid: cmd.showGrid });
-    pause();
-    if (cmd.seekToSec !== null) seek(cmd.seekToSec, "demo");
-    if (auto && cmd.playback === "play") {
-      if (cmd.seekToSec === null) seek(0, "demo");
-      togglePlay();
+    const entered = lastStage.current !== stage;
+    lastStage.current = stage;
+    if (entered) {
+      store
+        .getState()
+        .setOverlays({ lines: cmd.showLines, grid: cmd.showGrid });
+      pause();
+      if (cmd.seekToSec !== null) seek(cmd.seekToSec, "demo");
+
+      if (cmd.simulation === "off" || stage >= 9)
+        store.getState().resetSimulation();
+      if (cmd.simulation === "start") beginSimulation();
+      if (cmd.simulation === "compare" && state.simActive)
+        store.getState().updateSimulation({ simDelay: cmd.simulationDelaySec });
     }
-    if (cmd.simulation === "off" || stage >= 9)
-      store.getState().resetSimulation();
-    if (cmd.simulation === "start") beginSimulation();
-    if (cmd.simulation === "compare" && state.simActive)
-      store.getState().updateSimulation({ simDelay: cmd.simulationDelaySec });
+    if (auto && cmd.playback === "play") {
+      if ((entered && cmd.seekToSec === null) || videoRef.current?.ended)
+        seek(0, "demo");
+      if (!store.getState().clock.playing) togglePlay();
+    }
     const timer = auto
       ? setTimeout(
           () => dispatch({ type: "TICK_ADVANCE" }),
@@ -374,6 +391,7 @@ function Lab({
       });
       if (action) {
         e.preventDefault();
+        if (action.type === "TOGGLE_AUTO" && auto) pause();
         dispatch(action);
       }
     }
@@ -385,6 +403,12 @@ function Lab({
   }, [stage, auto, demo]);
 
   function loadLocalFile(file: File) {
+    if (!file.size) {
+      store
+        .getState()
+        .setMessage("Cannot decode empty file. Try H.264 MP4 or VP9 WebM.");
+      return;
+    }
     if (file.size > 500e6) {
       store.getState().setMessage("Limit 500 MB");
       return;
@@ -454,6 +478,25 @@ function Lab({
           .getState()
           .applyAnalysisResult(runToken, data, hz, mode, analysisWidth)
       ) {
+        runs.current = {
+          token: runToken,
+          data: {
+            analysisId: crypto.randomUUID?.() ?? String(Date.now()),
+            completedAt: new Date().toISOString(),
+            mode,
+            model: mode === "YOLOX" ? "YOLOX-Nano 0.1.1rc0" : "painted regions",
+            start,
+            end,
+            hz,
+            analysisWidth,
+            backend: result.decodeBackend,
+            timing: result.timingSource,
+            approximate: result.isApproximateTiming,
+            vfr: result.variableFrameRate,
+            inference: result.inference,
+            frames: result.frames,
+          },
+        };
         if (cameraScreen) camera.record(cameraScreen.summary());
         seek(data[0]?.t ?? start, "analysis");
         store
@@ -490,10 +533,34 @@ function Lab({
       interval,
     ),
     camera: camera.report,
+    run: runs.current?.token === state.sourceToken ? runs.current.data : null,
+    scenarios: scenarios.current.map(
+      ({
+        scenario,
+        analytic,
+        closestInteraction,
+        resultHashSha256,
+        provenance,
+        assumptions,
+      }) => ({
+        scenario,
+        analytic,
+        closestInteraction,
+        resultHashSha256,
+        provenance,
+        assumptions,
+      }),
+    ),
+    softwareVersion: "1.0.0",
+    warning: "Research prototype. Results require independent verification.",
   });
 
   async function exportPdf() {
     const report = makeReport();
+    const video = videoRef.current;
+    if (!video || video.readyState < 2 || video.seeking)
+      throw Error("No ready frame");
+    pause();
     const { jsPDF } = await import("jspdf");
     const doc = new jsPDF();
     doc.text(
@@ -507,7 +574,7 @@ function Lab({
     c.height = 360;
     const size = Math.min(640 / state.source.aspect, 360);
     c.getContext("2d")!.drawImage(
-      videoRef.current!,
+      video,
       (640 - size * state.source.aspect) / 2,
       0,
       size * state.source.aspect,
@@ -560,6 +627,8 @@ function Lab({
         "Legacy quick-entry log includes changes even if undone. See JSON trackAudit for replay.",
         JSON.stringify({
           ...report,
+          run: report.run ? { ...report.run, frames: undefined } : null,
+          source: state.source,
           rows: undefined,
           paths: undefined,
           session: undefined,
@@ -623,7 +692,8 @@ function Lab({
   }
 
   function saveLocally() {
-    set("project", {
+    set(slot, {
+      run: runs.current?.token === state.sourceToken ? runs.current.data : null,
       schemaVersion: SESSION_SCHEMA_VERSION,
       cameraConfig: camera.active,
       source: state.sourceFile,
@@ -634,8 +704,47 @@ function Lab({
       .catch(() => store.getState().setMessage("Storage unavailable"));
   }
 
-  async function restoreLocally() {
-    const raw = await get("project");
+  function pickReport() {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".json";
+    input.onchange = async () => {
+      try {
+        const file = input.files?.[0];
+        if (!file || file.size > 10 * 1024 * 1024)
+          throw Error("Select an analysis JSON up to 10 MB.");
+        const parsed = JSON.parse(await file.text());
+        const session = readSession(parsed.session, state.source);
+        if (
+          store.getState().sourceToken !== state.sourceToken ||
+          store.getState().busy
+        )
+          return;
+        await restoreLocally({
+          schemaVersion: SESSION_SCHEMA_VERSION,
+          k,
+          session,
+          source: state.sourceFile,
+          cameraConfig: parsed.camera?.config,
+        });
+      } catch {
+        store
+          .getState()
+          .setMessage(
+            "Invalid, oversized or mismatched JSON. Open the original video first.",
+          );
+      }
+    };
+    input.click();
+  }
+
+  async function restoreLocally(imported?: unknown) {
+    const raw = imported ?? (await get(slot));
+    if (
+      store.getState().sourceToken !== state.sourceToken ||
+      store.getState().busy
+    )
+      return;
     if (!raw) {
       store.getState().setMessage("No saved project");
       return;
@@ -653,10 +762,15 @@ function Lab({
     }
     pause();
     controllerRef.current?.abort();
-    camera.restore(
-      store.getState().restoreProject(migrated.project),
-      raw.cameraConfig,
-    );
+    const token = store.getState().restoreProject(migrated.project);
+    camera.restore(token, raw.cameraConfig);
+    runs.current = raw.run ? { token, data: raw.run } : null;
+    if (imported)
+      store
+        .getState()
+        .setMessage(
+          "Imported unverified measurements · media identity checked by metadata only",
+        );
     if (videoRef.current) {
       videoRef.current.currentTime = migrated.project.session.clock.time;
     }
@@ -687,7 +801,10 @@ function Lab({
         <DemoBar
           stage={stage}
           auto={auto}
-          onToggleAuto={() => dispatch({ type: "TOGGLE_AUTO" })}
+          onToggleAuto={() => {
+            if (auto) pause();
+            dispatch({ type: "TOGGLE_AUTO" });
+          }}
           onRestart={() => {
             pause();
             seek(0, "demo");
@@ -771,7 +888,10 @@ function Lab({
           store.getState().setMetadata(v.duration, v.videoWidth, v.videoHeight);
           v.currentTime = Math.min(store.getState().clock.time, v.duration);
         }}
-        onSeek={(t) => seek(t, "seek")}
+        onSeek={(t) => {
+          if (auto) dispatch({ type: "INTERRUPT" });
+          seek(t, "seek");
+        }}
         onPause={pause}
         onTogglePlay={() => {
           if (auto) dispatch({ type: "INTERRUPT" });
@@ -779,7 +899,16 @@ function Lab({
         }}
         onChangeRate={(rate) => {
           store.getState().setRate(rate);
-          if (videoRef.current) videoRef.current.playbackRate = rate;
+          if (videoRef.current) {
+            try {
+              videoRef.current.playbackRate = rate;
+            } catch {
+              store.getState().setRate(videoRef.current.playbackRate);
+              store
+                .getState()
+                .setMessage("Playback rate unsupported by this browser");
+            }
+          }
         }}
         onToggleLines={() =>
           store.getState().setOverlays({ lines: !state.lines })
@@ -923,6 +1052,8 @@ function Lab({
             onSeekTimeS={(time) => seek(time, "seek")}
           />
           <CounterfactualPanel
+            key={state.sourceToken}
+            resultRef={scenarios}
             paths={paths}
             unit={unit}
             selectedTrackId={state.selectedTrackId}
@@ -955,6 +1086,24 @@ function Lab({
       {demo && stage === 10 && <MethodologyView />}
       {work && (
         <fieldset disabled={state.busy} className="project-tools">
+          <div className="bar">
+            <label>
+              Local project slot{" "}
+              <select value={slot} onChange={(e) => setSlot(e.target.value)}>
+                {Array.from({ length: 10 }, (_, i) => (
+                  <option key={i} value={i ? "project:" + i : "project"}>
+                    {i + 1}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button onClick={pickReport}>Import analysis JSON</button>
+            <small>
+              Save replaces this slot, including local video. For JSON import
+              open the same video first. Metadata matching cannot authenticate
+              evidence.
+            </small>
+          </div>
           <ProjectActionsBar
             onSaveLocal={saveLocally}
             onRestoreLocal={() =>
@@ -963,7 +1112,7 @@ function Lab({
               )
             }
             onDeleteLocal={() =>
-              del("project")
+              del(slot)
                 .then(() => store.getState().setMessage("Deleted saved copy"))
                 .catch(() => store.getState().setMessage("Deletion failed"))
             }

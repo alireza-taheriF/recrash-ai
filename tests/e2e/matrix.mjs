@@ -84,7 +84,7 @@ async function record(id, name, fn) {
 const executablePath = resolveChromium();
 const browser = await chromium.launch({
   ...(executablePath ? { executablePath } : {}),
-  args: ["--no-sandbox"],
+  args: ["--no-sandbox", ...(process.env.SOFTWARE_VIEW ? ["--disable-webgl"] : [])],
 });
 
 const browserVersion = browser.version();

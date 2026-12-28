@@ -197,6 +197,7 @@ function AdaptiveQualityProbe({
 }) {
   const frameCounter = useRef(0);
   useFrame((_, delta) => {
+    if (delta > 0.25) return; // Exclude long idle gaps between demand frames.
     const prev = controller.getTier();
     const next = controller.recordFrame(delta * 1000);
     if (next !== prev) {
@@ -263,6 +264,7 @@ export default function ThreeSceneCanvas(props: ThreeSceneCanvasProps) {
         }}
       />
       <Canvas
+        frameloop={props.autoOrbit || cameraPreset === "free" ? "always" : "demand"}
         dpr={quality.dpr}
         shadows={quality.shadows}
         gl={{

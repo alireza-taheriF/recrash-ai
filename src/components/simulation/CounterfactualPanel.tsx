@@ -25,6 +25,7 @@ import {
 import { CounterfactualOverlaySvg } from "./CounterfactualOverlaySvg";
 
 export interface CounterfactualPanelProps {
+  resultRef?:React.MutableRefObject<readonly CounterfactualRunResult[]>;
   readonly paths: readonly (readonly ObservedTrackPoint[])[];
   readonly unit: "m" | "px";
   readonly selectedTrackId: number;
@@ -63,7 +64,7 @@ export function CounterfactualPanel({
   currentTimeSec,
   maxGapSec,
   durationSec,
-  onActiveResultChange,
+  onActiveResultChange,resultRef,
 }: CounterfactualPanelProps) {
   const [snapshot, setSnapshot] = useState<EvidenceSnapshot | null>(null);
   const [snapshotError, setSnapshotError] = useState<string | null>(null);
@@ -166,6 +167,12 @@ export function CounterfactualPanel({
     });
   }, [snapshot, savedScenarios]);
 
+  React.useEffect(()=>{
+    if(!resultRef)return;
+    resultRef.current=activeResult?[...savedResults.filter(r=>r.resultHashSha256!==activeResult.resultHashSha256),activeResult]:savedResults;
+    return ()=>{resultRef.current=[]};
+  },[activeResult,savedResults,resultRef]);
+  React.useEffect(()=>{setSnapshot(null);setSavedScenarios([]);setActiveScenario(null)},[paths]);
   const comparisonRows = useMemo(() => {
     if (savedResults.length === 0) return [];
     return compareScenarios(savedResults[0], savedResults);

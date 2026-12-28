@@ -30,7 +30,9 @@ export interface WorkerLike {
 
 export interface AnalyzeDetailedOptions {
   cpuOnly?: boolean;
-  cameraScreen?: ReturnType<typeof import("./camera/screen").createCameraScreen>;
+  cameraScreen?: ReturnType<
+    typeof import("./camera/screen").createCameraScreen
+  >;
   video?: HTMLVideoElement | null;
   /** Optional raw MP4/WebM bytes to enable WebCodecs decode and exact container PTS indexing. */
   sourceBuffer?: ArrayBuffer | Uint8Array | null;
@@ -50,7 +52,11 @@ function runWorkerWithAbort(
   worker: WorkerLike,
   payload: { w: number; h: number; data: Uint8ClampedArray; color: boolean },
   signal: AbortSignal,
-  typed?: { cpuOnly: boolean; progress: (message: string) => void; report: (info: AnalysisResult["inference"]) => void },
+  typed?: {
+    cpuOnly: boolean;
+    progress: (message: string) => void;
+    report: (info: AnalysisResult["inference"]) => void;
+  },
 ): Promise<Box[]> {
   return new Promise<Box[]>((resolve, reject) => {
     if (signal.aborted) {
@@ -105,10 +111,19 @@ function runWorkerWithAbort(
 
     // Injected and RGB workers keep their legacy message protocol.
     try {
-      worker.postMessage(typed ? {
-        ...payload, type: "detect", requestId: 1,
-        options: typed.cpuOnly ? { backend: "cpu", disableGpu: true } : {},
-      } : payload, [payload.data.buffer]);
+      worker.postMessage(
+        typed
+          ? {
+              ...payload,
+              type: "detect",
+              requestId: 1,
+              options: typed.cpuOnly
+                ? { backend: "cpu", disableGpu: true }
+                : {},
+            }
+          : payload,
+        [payload.data.buffer],
+      );
     } catch (error) {
       cleanup();
       reject(error);
@@ -145,8 +160,17 @@ export async function analyzeDetailed(
     try {
       trackInfo = parseVideoContainer(sourceBuffer);
       // A rotated or edited container may not match the visible native timeline.
-      if (video && video.readyState >= 1 && (trackInfo.widthPx !== video.videoWidth ||
-          trackInfo.heightPx !== video.videoHeight || Math.abs(trackInfo.durationSec - video.duration) > 0.01)) {
+      if (
+        video &&
+        video.readyState >= 1 &&
+        (trackInfo.widthPx !== video.videoWidth ||
+          trackInfo.heightPx !== video.videoHeight ||
+          (Math.abs(trackInfo.durationSec - video.duration) > 0.01 &&
+            Math.abs(
+              (trackInfo.frames.at(-1)?.presentationTimeSec ?? -1) -
+                video.duration,
+            ) > 0.001))
+      ) {
         trackInfo = null;
       }
     } catch (error) {
@@ -169,7 +193,9 @@ export async function analyzeDetailed(
   const durationSec = trackInfo?.durationSec ?? video?.duration ?? 0;
   const videoWidthPx = trackInfo?.widthPx ?? video?.videoWidth ?? 0;
   const videoHeightPx = trackInfo?.heightPx ?? video?.videoHeight ?? 0;
-  const plannedBackend: DecodeBackend = canUseWebCodecs ? "webcodecs" : "native";
+  const plannedBackend: DecodeBackend = canUseWebCodecs
+    ? "webcodecs"
+    : "native";
   const plannedTimingSource: TimingSource = canUseWebCodecs
     ? "webcodecs"
     : hasRequestVideoFrameCallback(video)
@@ -208,7 +234,11 @@ export async function analyzeDetailed(
       throw new MediaValidationError("CANCELLED", "Cancelled");
     }
     const last = frames.at(-1);
-    if (last && last.timestamp.presentationTimeSec >= frame.timestamp.presentationTimeSec) return;
+    if (
+      last &&
+      last.timestamp.presentationTimeSec >= frame.timestamp.presentationTimeSec
+    )
+      return;
     progress(
       `${index ? "Processing" : "Loading detector"} · ${index} / ${total} · ${formatTimingLabel(frame.timestamp.timingSource)}`,
     );
@@ -223,10 +253,16 @@ export async function analyzeDetailed(
         color,
       },
       signal,
-      color || options.workerFactory ? undefined : {
-        cpuOnly: !!options.cpuOnly && !inference, progress, report: (info) => { inference = info; },
-      },
-    ).catch(error => {
+      color || options.workerFactory
+        ? undefined
+        : {
+            cpuOnly: !!options.cpuOnly && !inference,
+            progress,
+            report: (info) => {
+              inference = info;
+            },
+          },
+    ).catch((error) => {
       detectorFailed = true;
       throw error;
     });
@@ -267,10 +303,7 @@ export async function analyzeDetailed(
         actualTimingSource = res.timingSource;
         usedWebCodecs = true;
       } catch (err) {
-        if (
-          err instanceof MediaValidationError &&
-          err.code === "CANCELLED"
-        ) {
+        if (err instanceof MediaValidationError && err.code === "CANCELLED") {
           throw err;
         }
         if (!video || detectorFailed || signal.aborted) throw err;

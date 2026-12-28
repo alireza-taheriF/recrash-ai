@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
-  args: ["--no-sandbox", "--disable-gpu"],
+  args: ["--no-sandbox", "--disable-gpu","--disable-webgl"],
 });
 try {
   const page = await browser.newPage();
