@@ -37,3 +37,13 @@ The workspace now invokes detailed video decoding, trajectory measurements, coun
 228 Vitest tests passed across 40 files using Node 24, FFmpeg, Chromium and Python ONNX Runtime. The recorded command was PYTHONPATH=/tmp/recrash-python npm test -- --maxWorkers=3 --testTimeout=60000.
 
 The integrated branch still needs end-to-end scientific validation and production deployment. Some delivered controls remain standalone modules, including the advanced calibration and track editor panels, the replacement workspace shell, guided demo controller and versioned report and storage interfaces. Their existence and module tests do not establish that the main lab uses them. Benchmark outputs from deliveries need independent review before making accuracy claims.
+
+### Browser verification
+
+The production build passed. The full Chromium run passed 16 of 17 groups on 306fd79, including synchronized video and WebGL, the guided demo, all measured viewport widths, report downloads, cancellation, live ONNX execution and privacy monitoring. Local clip switches recorded 0 third-party requests and 0 page or console errors. The model executed successfully and returned zero detections on the sampled stylized clip.
+
+The remaining group exposed a restore bug. The saved precomputed synthetic session incorrectly switched from the color detector to YOLOX. On b9d8a77, the focused Chromium rerun saved, restored and analyzed the session using WebCodecs and returned 118 detections. No uncaught page error was observed in that rerun. The full matrix and focused rerun cover these checks across two builds.
+
+The full Vitest suite passed 229 cases across 40 files after bounding the independent Python ONNX reference to one thread. The session suite subsequently passed all eight cases, including the added restore regression. The synthetic dataset pytest suite passed seven cases. The dual-camera synthetic benchmark ran successfully. No real-world accuracy or production deployment claim follows from these checks.
+
+The integration commit is available through draft PR #3. Review the unconnected controls noted above and any scientific acceptance criteria beyond these checks before promoting the branch to main.
