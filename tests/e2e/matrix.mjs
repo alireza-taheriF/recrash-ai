@@ -1,6 +1,6 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
-import crypto from "node:crypto";
+
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -149,25 +149,21 @@ await record("AT-22", "Deep links and all application routes", async () => {
 
 // AT-26: Worker, WASM MIME, ONNX model SHA-256 over HTTP, and security headers
 await record("AT-26", "Worker, WASM MIME, model SHA-256 and HTTP headers", async () => {
-  const rootResp = await page.request.get(`${BASE_URL}/`);
-  assert.equal(rootResp.status(), 200);
-  const rootHeaders = rootResp.headers();
-
-  const workerResp = await page.request.get(`${BASE_URL}/worker.mjs`);
-  assert.equal(workerResp.status(), 200);
-
-  const wasmResp = await page.request.get(`${BASE_URL}/ort-wasm-simd-threaded.wasm`);
-  assert.equal(wasmResp.status(), 200);
-  const wasmMime = wasmResp.headers()["content-type"] || "";
-  assert(
-    wasmMime.includes("application/wasm"),
-    `Expected application/wasm Content-Type, got "${wasmMime}"`,
-  );
-
-  const modelResp = await page.request.get(`${BASE_URL}/nano.onnx`);
-  assert.equal(modelResp.status(), 200);
-  const modelBuf = await modelResp.body();
-  const sha256 = crypto.createHash("sha256").update(modelBuf).digest("hex");
+  // Use Chromium's own network path, including any system proxy and origin policy.
+  const {rootHeaders,wasmMime,modelBytes,sha256}=await page.evaluate(async()=>{
+    async function read(path){
+      const res=await fetch(path,{cache:"no-store"});
+      if(res.status!==200)throw Error(path+" HTTP "+res.status);
+      return res;
+    }
+    const rootHeaders=Object.fromEntries((await read("/")).headers.entries());
+    await read("/worker.mjs");
+    const wasmMime=(await read("/ort-wasm-simd-threaded.wasm")).headers.get("content-type")||"";
+    const bytes=await (await read("/nano.onnx")).arrayBuffer();
+    const digest=await crypto.subtle.digest("SHA-256",bytes);
+    return {rootHeaders,wasmMime,modelBytes:bytes.byteLength,sha256:Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,"0")).join("")};
+  });
+  assert(wasmMime.includes("application/wasm"),"Invalid WASM MIME: "+wasmMime);
   assert.equal(sha256, EXPECTED_MODEL_SHA256, "Served nano.onnx SHA-256 mismatch");
 
   const isLocal = /^https?:\/\/(localhost|127\.\d+\.\d+\.\d+|\[::1\])(:|\/|$)/.test(BASE_URL);
@@ -188,7 +184,7 @@ await record("AT-26", "Worker, WASM MIME, model SHA-256 and HTTP headers", async
     origin: BASE_URL,
     isLocal,
     wasmMime,
-    modelBytes: modelBuf.length,
+    modelBytes,
     modelSha256: sha256,
     securityHeaders,
   };
@@ -571,7 +567,9 @@ const passed = results.filter((r) => r.status === "PASS").length;
 const failed = results.filter((r) => r.status === "FAIL").length;
 const report = {
   timestamp: new Date().toISOString(),
-  commit: gitSha(),
+  runnerCommit: gitSha(),
+  commit: process.env.BUILD_SHA || gitSha(),
+  webglDisabled: !!process.env.SOFTWARE_VIEW,
   baseUrl: BASE_URL,
   environment: {
     node: process.version,

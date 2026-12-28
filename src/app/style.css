@@ -237,7 +237,7 @@ article svg {
   inset: 0;
   height: 100%;
 }
-small,
+.media > small,
 .zoom {
   position: absolute;
   bottom: 12px;
@@ -471,3 +471,8 @@ details[open] summary{margin-bottom:12px}
 :focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 @media(min-width:981px){.split.viewer{grid-template-columns:var(--source) minmax(0,1fr)}.viewer>div[hidden]+div{grid-column:2}.viewer>div{overflow:auto}}
 @media(max-width:980px){.widthControl{display:none}.split.viewer>div[hidden]{display:block}}
+.bar small,details small{display:block;color:var(--muted);font-size:13px;line-height:1.55}
+.project-tools .bar{margin-block:12px}
+.project-tools button,details button{border:1px solid var(--line);font-size:14px}
+button:disabled{opacity:.55;cursor:not-allowed}
+@media(min-width:981px){.viewer>div:only-child .media,.viewer>div:has(+[hidden]) .media{max-width:min(100%,1100px);margin:auto}}

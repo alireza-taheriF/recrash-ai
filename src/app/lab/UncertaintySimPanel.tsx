@@ -54,7 +54,7 @@ export function UncertaintySimPanel({
       <input
         type="number"
         value={uncertainty.seed}
-        onChange={(e) => onChangeUncertainty({ seed: +e.target.value })}
+        onChange={(e) => onChangeUncertainty({ seed: Math.trunc(+e.target.value) })}
       />{" "}
       Samples{" "}
       <input
@@ -64,7 +64,7 @@ export function UncertaintySimPanel({
         value={uncertainty.samples}
         onChange={(e) =>
           onChangeUncertainty({
-            samples: Math.max(10, Math.min(1000, +e.target.value)),
+            samples: Math.max(10, Math.min(1000, Math.trunc(+e.target.value))),
           })
         }
       />

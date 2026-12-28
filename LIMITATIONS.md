@@ -1,10 +1,22 @@
-# Scope remaining
-This is a partial prototype. Missing items are implementation gaps except where an external blocker is identified.
+# Release limits
 
-- Foundation and UI use strict Next React, Lucide, custom CSS and local state. Installed packages do not imply integration. Tailwind, Motion, Zustand, Zod, headless primitives, R3F, Drei, Rapier, D3 and Testing Library workflows remain incomplete. No panel resizing, full undo history, multi-project management or safe JSON reimport.
-- CPU worker only. No WebGPU, streaming download meter, WebCodecs timestamp index, feature-based stabilization, background classification, or Kalman filtering. Hungarian matching can switch IDs. The 0.6 s expiry prevents linking samples at 1 Hz. Editing supports adding and replacing observations, not the full split, merge, exclusion and audit interface. No automatic moving-camera safeguard. Use only a stationary camera.
-- The four-point UI uses normalized DLT but lacks outlier rejection, coverage diagnostics, lens correction, assisted or intrinsic-camera modes. Pixel samples and rendering can disagree during seeking. Bounding proxies can drift, especially for clipped vehicles. No full smoothing suite, imperial units, force or contact inference, TTC or reliable orientation at rest.
-- SVG projection has limited depth sorting, fixed vehicle proportions and illustrative roads. Missing photoreal materials, seven meshes, camera suite and advanced overlays. No reverse index, interval loops, thumbnail editor, scenario library or rigid-body solver. Braking is a single speed/delay/friction alternative. Uncertainty covers image noise only. No validated coverage, ellipses, calibration contribution plots or impact intervals.
-- Six affine clips are simplified. No configurable full degradation suite, independent holdout, surveyed real video, detection AP, tracking metrics, full experiments A–H, isolated geometry suite beyond fixtures, or multi-camera fusion. Monocular real-world validation is outstanding. Real dataset rights were not established.
-- The guided sequence has twelve prompts sharing the live UI. Several actions require user interaction. PDF contains one frame, speed diagram, settings and track table. Missing full scene capture, source hash, complete provenance, chart/GLB/recording UI exports and dedicated diagnostic pages. Research and documentation routes reuse method content. No full literature review or verified DOI bibliography.
-- No complete 30-case suite, hardware benchmark, cross-browser, accessibility certification or production QA. See ACCEPTANCE_TESTS.md. The repository is public. Vercel deployment remains unverified.
+This research prototype requires independent verification. Successful software tests are not measurements of accident reconstruction accuracy.
+
+## Motion and calibration
+
+- Use fixed, textured, approximately planar roads. The browser screens up to five pairs of masked background samples. It may miss brief motion or reject a stationary view. An uncertain or unstable result locks physical units. Restored local projects need a fresh screen. Moving-camera stabilization and ego-motion recovery are not part of this release.
+- The four-point picking tool and advanced calibration preview use a 480-pixel analysis width. Check every coordinate. Pose and distortion require known parameters. A close four-point fit alone cannot validate a survey. Only pixel and supported four-point fits expose the uncertainty workflow. Its quantiles depend on assumed errors and have no guaranteed coverage.
+- Box contact proxies, missed vehicles, truncated tracks, ID switches and irregular sampling can bias derivatives. Playback follows presentation callbacks where supported. Native fallback may use approximate seek time. Observation navigation skips gaps. A sample is not necessarily a video frame.
+- Closest approach uses the first two tracks at equal timestamps. Proxy overlap does not establish impact. Dimensions, scenery, reaction delay and road friction are illustrative or assumed. Counterfactuals do not estimate deformation, injury or fault.
+
+## Evidence and generalization
+
+- Benchmark videos are synthetic. Their painted-target results are not YOLOX performance. The neural detector can return no detections even on the intersection example. See VALIDATION.md for denominators and missingness. No independently surveyed traffic study, calibrated coverage claim or permission to redistribute an external accident dataset is supplied.
+- Experimental multi-camera tools require a shared coordinate frame and appropriate synchronization. They do not automatically reconstruct arbitrary independent streams. Real-camera validation, automatic synchronization and routine use of triangulation require further study.
+- The richer measurement, uncertainty and counterfactual panels expose additional models. Their settings do not automatically replace the primary trajectory filter, PDF plot or basic ghost. The exported scenario summaries describe the current comparison. Rebuild advanced simulations after restoring. The optional rigid-body experiment is not a validated crash model.
+
+## Operation
+
+- A run is limited to 500 MB and 1,800 requested samples. Files above 32 MiB take the native decoding route. Decoding depends on installed codecs. Use CPU only if the GPU provider is unavailable. WebGPU, Safari, Firefox, actual mobile devices and M2 Pro performance require separate hardware testing.
+- Local project slots include media. Saving overwrites that slot. Deleting the slot removes its stored copy. Browser eviction and clearing site data can remove all slots. JSON contains measurements and metadata without the original video. Matching source metadata is not proof of identity. Imports over 10 MB or with excessive row, track or audit counts are refused.
+- The PDF shows a selected source frame and track, plus settings and audit summaries. It does not embed every diagnostic or the live scene. GLB exports proxy geometry. Recording requires WebGL and MediaRecorder. The timeline does not yet include a complete thumbnail editor or every event layer. Full accessibility and cross-browser certification remain open.

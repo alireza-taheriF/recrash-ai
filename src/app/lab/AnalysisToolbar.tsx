@@ -54,6 +54,7 @@ export function AnalysisToolbar({
           ref={fileRef}
           onChange={(e) => {
             if (e.target.files?.[0]) onSelectFile(e.target.files[0]);
+            e.target.value = "";
           }}
         />
         <select

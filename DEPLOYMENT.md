@@ -8,7 +8,7 @@
 
 ## Vercel asset and header audit
 
-- **Static asset budget**: `public/` totals `20,329,100` bytes (`19.39 MiB`), well within the 100 MB [Vercel Hobby CLI source upload limit](https://vercel.com/docs/limits). No server-side video upload endpoint (`POST`) or build-time model download is used.
+- **Static asset budget**: `public/` at the original baseline totals `20,329,100` bytes (`19.39 MiB`), well within the 100 MB [Vercel Hobby CLI source upload limit](https://vercel.com/docs/limits). No server-side video upload endpoint (`POST`) or build-time model download is used.
 - **Bundled inference asset integrity (SHA-256)**:
   - `public/nano.onnx` (`3.5 MiB`): `c789161ed43c8269fcd4e67c67eeeb4e80c622da2eb296a20bc6007bd18a0b7d` (verified at worker load in `public/worker.mjs` and in `tests/agents/15/matrix.test.ts`)
   - `public/ort-wasm-simd-threaded.wasm` (`15 MiB`): `4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d`
@@ -47,4 +47,4 @@ BASE_URL=https://<your-preview-url>.vercel.app OUT_DIR=/tmp/recrash-preview-lega
 ## Current deployment status
 
 - **Local production build (`next build` + `next start`)**: Verified (`17/17` in `tests/e2e/matrix.mjs`, plus `tests/browser.mjs` and `tests/check.mjs`).
-- **Vercel Preview / Production**: **Not deployed / unverified** (Vercel CLI is not installed and no Vercel authentication token is available in the QA sandbox).
+- **Vercel Preview / Production**: The GitHub repository is connected to Vercel project `recrash-ai`. A push to main triggers production. Check the deployed SHA before attributing results. The initial public build served https://recrash-ai.vercel.app/demo. The npm prebuild hook copies the locked WebGPU runtime to public, including the additional 28,747,738-byte asyncify WASM file. Run `BASE_URL=https://recrash-ai.vercel.app node tests/e2e/release.mjs` for the release smoke test.
