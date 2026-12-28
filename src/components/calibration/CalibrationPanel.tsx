@@ -1,9 +1,10 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   calibrateCamera,
   type AssistedLineInput,
   type CalibrationMode,
+  type CalibrationConfig,
   type CalibrationResult,
   type CameraIntrinsics,
   type CameraMounting,
@@ -43,6 +44,7 @@ export interface CalibrationPanelProps {
   /** Called whenever the active calibration result updates. */
   onResultChange?: (result: CalibrationResult) => void;
   /** Toggle for picking points directly on the source video overlay. */
+  onApply?: (config: CalibrationConfig) => void;
   picking?: boolean;
   onPickingChange?: (picking: boolean) => void;
 }
@@ -92,6 +94,7 @@ export function CalibrationPanel({
   queryPoints = [],
   motion,
   onResultChange,
+  onApply,
   picking = false,
   onPickingChange,
 }: CalibrationPanelProps) {
@@ -122,53 +125,23 @@ export function CalibrationPanel({
     [points],
   );
 
-  const result = useMemo<CalibrationResult>(() => {
+  const config = useMemo<CalibrationConfig>(() => {
     const checkPairs = checkPoints.map((p) => [p.u, p.v, p.X, p.Y]);
-    let computed: CalibrationResult;
-    if (mode === "pixel") {
-      computed = calibrateCamera({ mode: "pixel" }, motion);
-    } else if (mode === "surveyed_plane") {
-      computed = calibrateCamera(
-        {
-          mode: "surveyed_plane",
-          points: fitPoints.map((p) => [p.u, p.v, p.X, p.Y]),
-          checkPoints: checkPairs,
-          options: {
-            robust,
-            inlierThresholdPx: thresholdPx,
-            imageSize,
-            intrinsics: useDistortion ? intrinsics : undefined,
-            distortion: useDistortion ? distortion : undefined,
-          },
-        },
-        motion,
-      );
-    } else if (mode === "assisted_line") {
-      computed = calibrateCamera(
-        {
-          mode: "assisted_line",
-          ...assisted,
-          checkPoints: checkPairs,
-          imageSize,
-          intrinsics: useDistortion ? intrinsics : undefined,
-          distortion: useDistortion ? distortion : undefined,
-        },
-        motion,
-      );
-    } else {
-      computed = calibrateCamera(
-        {
-          mode: "known_camera",
-          intrinsics,
-          distortion: useDistortion ? distortion : undefined,
-          mounting,
-          checkPoints: checkPairs,
-        },
-        motion,
-      );
-    }
-    onResultChange?.(computed);
-    return computed;
+    const lens = {
+      intrinsics: useDistortion ? intrinsics : undefined,
+      distortion: useDistortion ? distortion : undefined,
+    };
+    if (mode === "pixel") return { mode };
+    if (mode === "surveyed_plane")
+      return {
+        mode,
+        points: fitPoints.map((p) => [p.u, p.v, p.X, p.Y]),
+        checkPoints: checkPairs,
+        options: { robust, inlierThresholdPx: thresholdPx, imageSize, ...lens },
+      };
+    if (mode === "assisted_line")
+      return { mode, ...assisted, checkPoints: checkPairs, imageSize, ...lens };
+    return { mode, ...lens, intrinsics, mounting, checkPoints: checkPairs };
   }, [
     mode,
     fitPoints,
@@ -181,19 +154,21 @@ export function CalibrationPanel({
     distortion,
     mounting,
     assisted,
-    motion,
-    onResultChange,
   ]);
+  const result = useMemo(
+    () => calibrateCamera(config, motion),
+    [config, motion],
+  );
+  useEffect(() => {
+    onResultChange?.(result);
+  }, [result, onResultChange]);
 
   const extrapolation = useMemo(() => {
     if (!result.projector || queryPoints.length === 0) return null;
     return result.projector.assessExtrapolation(queryPoints);
   }, [result.projector, queryPoints]);
 
-  function updatePoint(
-    index: number,
-    patch: Partial<SurveyedReferencePoint>,
-  ) {
+  function updatePoint(index: number, patch: Partial<SurveyedReferencePoint>) {
     const next = points.map((p, i) => (i === index ? { ...p, ...patch } : p));
     onPointsChange(next);
   }
@@ -213,7 +188,8 @@ export function CalibrationPanel({
     <article aria-label="Camera geometry and calibration">
       <div className="bar">
         <h3>
-          Camera geometry · {result.metricEnabled ? "estimated meters" : "pixel space"}
+          Camera geometry ·{" "}
+          {result.metricEnabled ? "estimated meters" : "pixel space"}
         </h3>
         <span>{PROVENANCE_BADGE[result.provenance]}</span>
       </div>
@@ -278,10 +254,18 @@ export function CalibrationPanel({
                 {picking ? "Stop picking points" : "Pick points on footage"}
               </button>
             )}
-            <button type="button" onClick={() => addPoint("fit")}>
+            <button
+              type="button"
+              disabled={points.length >= 24}
+              onClick={() => addPoint("fit")}
+            >
               + Add fit point
             </button>
-            <button type="button" onClick={() => addPoint("check")}>
+            <button
+              type="button"
+              disabled={points.length >= 24}
+              onClick={() => addPoint("check")}
+            >
               + Add check point
             </button>
             <label>
@@ -300,15 +284,17 @@ export function CalibrationPanel({
                   step="0.5"
                   min="0.5"
                   value={thresholdPx}
-                  onChange={(e) => setThresholdPx(Math.max(0.5, +e.target.value))}
+                  onChange={(e) =>
+                    setThresholdPx(Math.max(0.5, +e.target.value))
+                  }
                 />
               </label>
             )}
           </div>
 
           <p>
-            Supply at least 4 non-collinear surveyed road points for fitting. Mark
-            additional surveyed points as <strong>Check</strong> to measure
+            Supply at least 4 non-collinear surveyed road points for fitting.
+            Mark additional surveyed points as <strong>Check</strong> to measure
             independent out-of-sample error without affecting the fit.
           </p>
 
@@ -316,9 +302,7 @@ export function CalibrationPanel({
             const fitIdx =
               pt.role === "check"
                 ? -1
-                : points
-                    .slice(0, i)
-                    .filter((p) => p.role !== "check").length;
+                : points.slice(0, i).filter((p) => p.role !== "check").length;
             const isOutlier =
               fitIdx >= 0 &&
               result.diagnostics !== null &&
@@ -373,6 +357,36 @@ export function CalibrationPanel({
             (longitudinal + transverse) and both orthogonal dimensions. A single
             assumed length cannot establish perspective and is rejected.
           </p>
+          {(["longitudinalPair", "transversePair"] as const).map((family) =>
+            assisted[family]?.map((segment, i) => (
+              <div className="bar" key={family + i}>
+                {family === "longitudinalPair" ? "Longitudinal" : "Transverse"}{" "}
+                line {i + 1}
+                {(["p1", "p2"] as const).map((end) =>
+                  ([0, 1] as const).map((axis) => (
+                    <label key={end + axis}>
+                      {axis === 0 ? "u" : "v"}
+                      {end.slice(1)}
+                      <input
+                        type="number"
+                        step="0.1"
+                        value={segment[end][axis]}
+                        onChange={(e) => {
+                          const next = structuredClone(assisted);
+                          const point = next[family]![i][end];
+                          next[family]![i][end] =
+                            axis === 0
+                              ? [+e.target.value, point[1]]
+                              : [point[0], +e.target.value];
+                          setAssisted(next);
+                        }}
+                      />
+                    </label>
+                  )),
+                )}
+              </div>
+            )),
+          )}
           <div className="bar">
             <label>
               Road width W (m){" "}
@@ -402,7 +416,7 @@ export function CalibrationPanel({
         </div>
       )}
 
-      {mode === "known_camera" && (
+      {(mode === "known_camera" || useDistortion) && (
         <div>
           <p>
             Convention: world Z = 0 road plane with +Z up; OpenCV camera (+X
@@ -423,28 +437,30 @@ export function CalibrationPanel({
               </label>
             ))}
           </div>
-          <div className="bar">
-            {(
-              [
-                ["heightM", "Height (m)"],
-                ["pitchDeg", "Pitch (° down)"],
-                ["yawDeg", "Yaw (°)"],
-                ["rollDeg", "Roll (°)"],
-              ] as const
-            ).map(([field, label]) => (
-              <label key={field}>
-                {label}{" "}
-                <input
-                  type="number"
-                  step="0.5"
-                  value={mounting[field] ?? 0}
-                  onChange={(e) =>
-                    setMounting({ ...mounting, [field]: +e.target.value })
-                  }
-                />
-              </label>
-            ))}
-          </div>
+          {mode === "known_camera" && (
+            <div className="bar">
+              {(
+                [
+                  ["heightM", "Height (m)"],
+                  ["pitchDeg", "Pitch (° down)"],
+                  ["yawDeg", "Yaw (°)"],
+                  ["rollDeg", "Roll (°)"],
+                ] as const
+              ).map(([field, label]) => (
+                <label key={field}>
+                  {label}{" "}
+                  <input
+                    type="number"
+                    step="0.5"
+                    value={mounting[field] ?? 0}
+                    onChange={(e) =>
+                      setMounting({ ...mounting, [field]: +e.target.value })
+                    }
+                  />
+                </label>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
@@ -468,18 +484,20 @@ export function CalibrationPanel({
 
       {result.diagnostics && (
         <div>
-          <p>
-            Fit RMSE: {fmt(result.diagnostics.rmsePx)} px /{" "}
-            {fmt(result.diagnostics.rmseM)} m · Inliers:{" "}
-            {result.diagnostics.inlierCount}
-            {result.diagnostics.outlierCount > 0
-              ? ` (${result.diagnostics.outlierCount} rejected)`
-              : ""}{" "}
-            · Condition: {fmt(result.diagnostics.condition, 1)}
-            {result.diagnostics.scale
-              ? ` · Scale: ${fmt(result.diagnostics.scale.metersPerPixelMean, 4)} m/px`
-              : ""}
-          </p>
+          {mode !== "known_camera" && (
+            <p>
+              Fit RMSE: {fmt(result.diagnostics.rmsePx)} px /{" "}
+              {fmt(result.diagnostics.rmseM)} m · Inliers:{" "}
+              {result.diagnostics.inlierCount}
+              {result.diagnostics.outlierCount > 0
+                ? ` (${result.diagnostics.outlierCount} rejected)`
+                : ""}{" "}
+              · Condition: {fmt(result.diagnostics.condition, 1)}
+              {result.diagnostics.scale
+                ? ` · Scale: ${fmt(result.diagnostics.scale.metersPerPixelMean, 4)} m/px`
+                : ""}
+            </p>
+          )}
           {result.diagnostics.hasIndependentCheck && (
             <p>
               Independent check ({result.diagnostics.checkCount} pts): RMSE{" "}
@@ -495,12 +513,13 @@ export function CalibrationPanel({
           )}
           {result.diagnostics.coverage && (
             <p>
-              Coverage: <strong>{result.diagnostics.coverage.adequacy}</strong> (
-              {(
-                result.diagnostics.coverage.imageHullAreaRatio * 100
-              ).toFixed(1)}
-              % of frame,{" "}
-              {fmt(result.diagnostics.coverage.groundHullAreaM2, 1)} m²)
+              Coverage: <strong>{result.diagnostics.coverage.adequacy}</strong>{" "}
+              (
+              {(result.diagnostics.coverage.imageHullAreaRatio * 100).toFixed(
+                1,
+              )}
+              % of frame, {fmt(result.diagnostics.coverage.groundHullAreaM2, 1)}{" "}
+              m²)
             </p>
           )}
           {extrapolation?.hasExtrapolation && (
@@ -520,6 +539,15 @@ export function CalibrationPanel({
             <li key={`${w.code}-${i}`}>{w.message}</li>
           ))}
         </ul>
+      )}
+      {onApply && (
+        <button
+          type="button"
+          disabled={mode !== "pixel" && !result.metricEnabled}
+          onClick={() => onApply(config)}
+        >
+          Apply {mode === "pixel" ? "pixel space" : "confirmed geometry"}
+        </button>
       )}
     </article>
   );
@@ -559,14 +587,17 @@ export function CalibrationOverlay({
           result?.diagnostics !== null &&
           result?.diagnostics !== undefined &&
           result.diagnostics.inlierMask[myFitIdx] === false;
-        const fill = isCheck
-          ? "#34d399"
-          : isOutlier
-            ? "#ff5a5f"
-            : "#facc15";
+        const fill = isCheck ? "#34d399" : isOutlier ? "#ff5a5f" : "#facc15";
         return (
           <g key={i}>
-            <circle cx={pt.u} cy={pt.v} r="3.5" fill={fill} stroke="#080c12" strokeWidth="1" />
+            <circle
+              cx={pt.u}
+              cy={pt.v}
+              r="3.5"
+              fill={fill}
+              stroke="#080c12"
+              strokeWidth="1"
+            />
             <text x={pt.u + 5} y={pt.v - 4} fontSize="10" fill={fill}>
               {isCheck ? `C${i + 1}` : `${i + 1}`}
             </text>

@@ -30,6 +30,7 @@ export interface WorkerLike {
 
 export interface AnalyzeDetailedOptions {
   cpuOnly?: boolean;
+  cameraScreen?: ReturnType<typeof import("./camera/screen").createCameraScreen>;
   video?: HTMLVideoElement | null;
   /** Optional raw MP4/WebM bytes to enable WebCodecs decode and exact container PTS indexing. */
   sourceBuffer?: ArrayBuffer | Uint8Array | null;
@@ -212,6 +213,7 @@ export async function analyzeDetailed(
       `${index ? "Processing" : "Loading detector"} · ${index} / ${total} · ${formatTimingLabel(frame.timestamp.timingSource)}`,
     );
 
+    const finishScreen = options.cameraScreen?.capture(frame, index, total);
     const boxes = await runWorkerWithAbort(
       worker,
       {
@@ -240,6 +242,7 @@ export async function analyzeDetailed(
         b[key] *= scale;
       }
     }
+    finishScreen?.(boxes);
     if (!color) track(rows, boxes, sampleTimeSec);
     rows.push(...boxes);
     frames.push({

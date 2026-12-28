@@ -5,7 +5,6 @@ import { useReducer, useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "zustand";
 import { del, get, set } from "idb-keyval";
 import {
-  calibrate,
   mc,
   path,
   selectCurrentObservations,
@@ -33,6 +32,9 @@ import { HeroSection } from "./app/lab/HeroSection";
 import { DemoBar } from "./app/lab/DemoBar";
 import { AnalysisToolbar } from "./app/lab/AnalysisToolbar";
 import { ViewportSplit } from "./app/lab/ViewportSplit";
+import { createCameraScreen } from "./core/camera/screen";
+import { useCamera } from "./components/calibration/useCamera";
+import { CameraEditor } from "./components/calibration/CameraEditor";
 import { CalibrationPanel } from "./app/lab/CalibrationPanel";
 import { TrackEditorPanel } from "./components/tracks";
 import { TracksPanel } from "./app/lab/TracksPanel";
@@ -207,7 +209,13 @@ function Lab({
     return () => cancelAnimationFrame(raf);
   }, [state.clock.playing, store]);
 
-  const project = useMemo(() => calibrate(state.points), [state.points]);
+  const camera = useCamera(
+    state.sourceToken,
+    state.source.kind === "local",
+    state.points,
+    state.source.aspect,
+  );
+  const project = camera.result.projector;
   const unit: "m" | "px" = project ? "m" : "px";
   const gap = 1.55 / state.actualHz;
 
@@ -220,7 +228,7 @@ function Lab({
           gap,
           state.smooth,
         ),
-      ),
+      ).filter((samples) => samples.length > 0),
     [state.rows, project, gap, state.smooth],
   );
 
@@ -261,7 +269,7 @@ function Lab({
     () =>
       selectedObservation &&
       !state.clock.playing &&
-      (!state.points.length || project)
+      camera.canSample
         ? mc(
             track,
             state.points,
@@ -275,6 +283,7 @@ function Lab({
         : [],
     [
       selectedObservation,
+      camera.canSample,
       state.clock.playing,
       track,
       state.points,
@@ -387,8 +396,10 @@ function Lab({
         const response = await fetch(`/${k}.mp4`, { signal });
         if (response.ok) sourceBuffer = await response.arrayBuffer();
       }
+      const cameraScreen = sourceFile ? createCameraScreen() : undefined;
       const result = await analyzeDetailed({
         cpuOnly,
+        cameraScreen,
         video: videoRef.current,
         sourceBuffer,
         color: mode === "Color",
@@ -410,6 +421,7 @@ function Lab({
           .getState()
           .applyAnalysisResult(runToken, data, hz, mode, analysisWidth)
       ) {
+        if (cameraScreen) camera.record(cameraScreen.summary());
         seek(data[0]?.t ?? start, "analysis");
         store
           .getState()
@@ -431,14 +443,15 @@ function Lab({
     }
   }
 
-  const makeReport = () => buildExportReport(
+  const makeReport = () => ({...buildExportReport(
         state,
         project,
         paths,
         selectedObservation,
         closest,
         interval,
-      );
+      ),camera:camera.report});
+
 
   async function exportPdf() {
     const report=makeReport();
@@ -568,6 +581,7 @@ function Lab({
   function saveLocally() {
     set("project", {
       schemaVersion: SESSION_SCHEMA_VERSION,
+      cameraConfig: camera.active,
       source: state.sourceFile,
       session: makeReport().session,
       k,
@@ -595,7 +609,10 @@ function Lab({
     }
     pause();
     controllerRef.current?.abort();
-    store.getState().restoreProject(migrated.project);
+    camera.restore(
+      store.getState().restoreProject(migrated.project),
+      raw.cameraConfig,
+    );
     if (videoRef.current) {
       videoRef.current.currentTime = migrated.project.session.clock.time;
     }
@@ -683,9 +700,10 @@ function Lab({
         gap={gap}
         closest={closest}
         onSelectTrack={(id) => store.getState().selectTrack(id)}
-        onAddCalibrationPoint={(u, v) =>
-          store.getState().addCalibrationPoint(u, v)
-        }
+        onAddCalibrationPoint={(u, v) => {
+          camera.clear();
+          store.getState().addCalibrationPoint(u, v);
+        }}
         onEnded={() => {
           pause();
           store.getState().seekClock(state.clock.duration, "playback");
@@ -723,11 +741,24 @@ function Lab({
         </button>
       )}
       {work && (
+        <CameraEditor
+          key={state.sourceToken}
+          camera={camera}
+          points={state.points}
+          rows={state.rows}
+          onApply={(refs) => {
+            store.getState().setCalibrationPoints(refs);
+            store.getState().setCalibrating(false);
+          }}
+        />
+      )}
+      {work && (
         <CalibrationPanel
           points={state.points}
           project={project}
           calibrating={state.calibrating}
           onStartPicking={() => {
+            camera.clear();
             store.getState().setCalibrationPoints([]);
             store.getState().setCalibrating(true);
           }}
@@ -735,6 +766,7 @@ function Lab({
             store.getState().setCalibrating(!state.calibrating)
           }
           onUpdatePoint={(index, coordIndex, value) => {
+            camera.clear();
             const copy = structuredClone(state.points);
             copy[index][coordIndex] = value;
             store.getState().setCalibrationPoints(copy);
@@ -830,7 +862,7 @@ function Lab({
           />
           {selectedObservation &&
             !state.clock.playing &&
-            (!state.points.length || project) && (
+            camera.canSample && (
               <UncertaintyPanel
                 rows={state.rows}
                 points={state.points}

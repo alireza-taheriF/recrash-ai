@@ -45,15 +45,14 @@ export function CalibrationPanel({
               ))}
             </div>
           ))}
-          {project && (
+          {project && project.diagnostics.mode==="surveyed_plane" && (
             <p>
               Normalized DLT · fit RMSE {fmt(project.diagnostics.rmsePx)} px /{" "}
               {fmt(project.diagnostics.rmseM)} m · condition ratio{" "}
-              {fmt(project.diagnostics.condition)}. Four fitted references
-              cannot independently verify accuracy.
+              {fmt(project.diagnostics.condition)}. Fit error alone cannot independently verify accuracy.
             </p>
           )}
-          {points.length === 4 && !project && "Invalid geometry"}
+          {points.length === 4 && !project && "Geometry or camera support unavailable"}
         </>
       )}
     </article>
