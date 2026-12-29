@@ -1,0 +1,15 @@
+
+> recrash-ai@1.0.0 test
+> vitest run --maxWorkers=2 --testTimeout=60000
+
+
+ RUN  v5.1.2 /workspace/recrash-main-acceptance
+
+
+ Test Files  43 passed (43)
+      Tests  239 passed (239)
+   Start at  18:29:55
+   Duration  122.50s (tests 73%, import 19%, transform 5%, worker 2%)
+
+    Isolate  43 workers spawned · ~1.56s startup each (spawn + environment, per file)
+             at least ~31.93s faster with isolate: false — reuses workers across files instead of one per file

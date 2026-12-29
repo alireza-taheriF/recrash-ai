@@ -17,6 +17,6 @@ This research prototype requires independent verification. Successful software t
 
 ## Operation
 
-- A run is limited to 500 MB and 1,800 requested samples. Files above 32 MiB take the native decoding route. Decoding depends on installed codecs. Use CPU only if the GPU provider is unavailable. WebGPU, Safari, Firefox, actual mobile devices and M2 Pro performance require separate hardware testing.
+- A run is limited to 500 MB and 1,800 requested samples. Files above 32 MiB take the native decoding route. Decoding depends on installed codecs. Use CPU only if the GPU provider is unavailable. Firefox passed a local WebM smoke test. WebGPU, Safari, actual mobile devices and M2 Pro performance require separate testing.
 - Local project slots include media. Saving overwrites that slot. Deleting the slot removes its stored copy. Browser eviction and clearing site data can remove all slots. JSON contains measurements and metadata without the original video. Matching source metadata is not proof of identity. Imports over 10 MB or with excessive row, track or audit counts are refused.
 - The PDF shows a selected source frame and track, plus settings and audit summaries. It does not embed every diagnostic or the live scene. GLB exports proxy geometry. Recording requires WebGL and MediaRecorder. The timeline does not yet include a complete thumbnail editor or every event layer. Full accessibility and cross-browser certification remain open.

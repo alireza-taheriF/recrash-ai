@@ -1,7 +1,7 @@
 # Independent Project Discussion Drafts
 
 **STATUS: UNSENT DRAFTS ONLY. Never send automatically.**  
-Review manually and attach `docs/Proposal.pdf` and `docs/walkthrough.mp4` only after personal verification.
+The [public demo](https://recrash-ai.vercel.app/demo) and [release evidence](qa/stability/README.md) are available. Review manually and attach `docs/Proposal.pdf` and `docs/qa/stability/walkthrough.mp4` only after personal verification.
 
 ## 1. Professor Ayman Habib | Purdue University
 

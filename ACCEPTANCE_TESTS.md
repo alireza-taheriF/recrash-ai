@@ -1,4 +1,5 @@
 # Acceptance test matrix (01–30)
+[Current production acceptance report](docs/qa/stability/README.md)
 
 Latest integration verification is in the [30-requirement acceptance report](docs/qa/4d7a330/README.md). The matrix below is the historical Agent 15 baseline.
 

@@ -1,0 +1,8 @@
+Assets {"/worker.mjs":{"status":200,"bytes":27915,"mime":"application/javascript; charset=utf-8","csp":"connect-src 'self'; object-src 'none'; base-uri 'self'; media-src 'self' blob:","sha256":"2770276964dcdf676655c468cf72d91ec765f81cb7f236505f48d610f1c12e20"},"/":{"status":200,"bytes":94117,"mime":"text/html; charset=utf-8","csp":"connect-src 'self'; object-src 'none'; base-uri 'self'; media-src 'self' blob:","sha256":"ceb778bddabea6e93f76ba23c2b23bd02d36965e0c75054babf8bb0d16886a6a"},"/nano.onnx":{"status":200,"bytes":3659407,"mime":"application/octet-stream","csp":"connect-src 'self'; object-src 'none'; base-uri 'self'; media-src 'self' blob:","sha256":"c789161ed43c8269fcd4e67c67eeeb4e80c622da2eb296a20bc6007bd18a0b7d"},"/ort-wasm-simd-threaded.wasm":{"status":200,"bytes":14848852,"mime":"application/wasm","csp":"connect-src 'self'; object-src 'none'; base-uri 'self'; media-src 'self' blob:","sha256":"4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d"},"/ort-wasm-simd-threaded.asyncify.wasm":{"status":200,"bytes":28747738,"mime":"application/wasm","csp":"connect-src 'self'; object-src 'none'; base-uri 'self'; media-src 'self' blob:","sha256":"ca319e9539cd0f1e291cf56074760121eaf39650f5dbf84b6e52c07f4b2944ec"}}
+Speed SVG 11187
+Trajectory PNG 26398
+GLB 8392
+YOLOX · 0 detections · webcodecs · webcodecs · 3 frames · cpu · network-fetch · verified · 960 × 540 · 6.05 s · 3 requested samples · YOLOX-Nano 0.1.1rc0
+Verified provider wasm
+Network violations [] Errors []
+PASS release

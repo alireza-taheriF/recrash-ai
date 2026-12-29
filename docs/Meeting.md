@@ -1,7 +1,7 @@
 # Five-Minute Research Meeting Script
 
 **Presenter:** Alireza Taheri · M.Sc. Student in Artificial Intelligence, Shahrood University of Technology  
-**Verified baseline:** ReCrash AI V1.0 prototype (commit `3b6b1c5`; 27 passing Vitest cases across tracking, normalized DLT calibration, kinematics, and evaluation)
+**Verified release:** [Public prototype](https://recrash-ai.vercel.app/demo) at application commit `a869dde`. See [release evidence](qa/stability/README.md).
 
 ---
 

@@ -1,0 +1,11 @@
+02 PASS ProRes MOV rejected with transcoding advice
+24 PASS 6 imports + runs, one active file and zero detector workers after each
+Indexed fixture Color · 8 detections · webcodecs · webcodecs · 10 frames · VFR · 160 × 90 · 1.12 s · 12 requested samples · RGB worker
+11 VFR [PTS, timeline, scene] [
+  [ 0.4, 0.4, 0.4 ],
+  [ 0.44, 0.44, 0.44 ],
+  [ 0.6, 0.6, 0.6 ],
+  [ 0.68, 0.68, 0.68 ],
+  [ 0.92, 0.92, 0.92 ],
+  [ 1, 1, 1 ]
+]

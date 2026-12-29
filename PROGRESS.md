@@ -53,3 +53,13 @@ The integration commit is available through draft PR #3. Review the unconnected 
 - [x] Run the full browser matrix on the PR head. 17/17 groups passed.
 - [x] Merge PR #4 and rerun production build, browser matrix and Vitest on main at `4d7a330`.
 - [x] Record each of the 30 original acceptance criteria with its scoped result, commit, test environment and evidence. See [the report](docs/qa/4d7a330/README.md).
+
+## Production stability release
+
+- [x] Integrate video timing and cleanup, CPU/WASM provider selection, persistent track corrections and advanced calibration with camera-motion screening.
+- [x] Connect observation playback, the guided demo, local project transfer and visual exports.
+- [x] Verify public Vercel deployment at `a869dde` with 17 browser groups and 239 local Vitest cases. Close the seven previously partial cases within the documented test scope.
+- [ ] Verify native Safari, physical mobile devices, WebGPU and extended GPU resource behavior.
+- [ ] Validate on independently surveyed footage with documented reuse rights, including moving-camera behavior and calibrated uncertainty coverage.
+
+See [the production evidence](docs/qa/stability/README.md) and [the scope limits](LIMITATIONS.md).
